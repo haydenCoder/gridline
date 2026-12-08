@@ -98,6 +98,15 @@ describe('Gridline logbook', () => {
     expect(screen.getByText('1 contact', { exact: false })).toBeInTheDocument();
   });
 
+  it('switches file format metadata when selecting Cabrillo', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /import \/ export/i }));
+    expect(screen.getByText('ADI / UTF-8')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cabrillo' }));
+    expect(screen.getByText('CBR / UTF-8')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Cabrillo v3 export' })).toBeInTheDocument();
+  });
+
   it('requires confirmation before deleting a contact', () => {
     render(<App />);
     fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'VR2XLM' } });

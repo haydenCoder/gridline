@@ -1,5 +1,5 @@
 .station-profile { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
-.station-profile label { color: #b1a5a2; font: 9px var(--mono); letter-spacing: .1em; }
+.station-profile label { color: #b1a5a2; font: 10px var(--mono); letter-spacing: .1em; }
 .station-profile input { display: block; width: 100%; margin-top: 7px; padding: 11px 12px; border: 1px solid #49404a; border-radius: 7px; background: #120f15; color: #e5d5d1; font: 13px var(--mono); outline: none; }
 .station-profile input:focus { border-color: var(--accent); }
 .profile-choice { border: 0; padding: 0; margin: 0 0 20px; display: flex; align-items: center; gap: 22px; color: #c4b6b2; font: 11px var(--mono); }

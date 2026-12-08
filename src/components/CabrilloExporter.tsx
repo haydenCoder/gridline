@@ -41,7 +41,7 @@ export default function CabrilloExporter({ contacts }: { contacts: readonly QsoR
     setStation(current => ({ ...current, [key]: value }));
   }
   return <section className="panel workbench-panel cabrillo-panel" aria-labelledby="cabrillo-title">
-    <div className="panel-heading"><div><p className="eyebrow">CONTEST INTERCHANGE</p><h2 id="cabrillo-title">Cabrillo v3 export</h2></div><span className="live-label"><i />{contacts.length} QSOS</span></div>
+    <div className="panel-heading"><div><p className="eyebrow">CONTEST INTERCHANGE</p><h2 id="cabrillo-title">Cabrillo v3 export</h2></div><span className="live-label"><i />{contacts.length === 1 ? '1 QSO' : `${contacts.length} QSOS`}</span></div>
     <div className="workbench-body">
       <p className="workbench-intro">A bounded generic RST + grid layout, or a checklog marked CATEGORY-OPERATOR: CHECKLOG. Gridline does not invent sponsor exchanges, contest names, or claimed scores.</p>
       <div className="station-profile">
