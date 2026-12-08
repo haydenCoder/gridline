@@ -8,6 +8,12 @@ describe('offline application shell', () => {
     expect(register).toHaveBeenCalledWith('/sw.js');
   });
 
+  it('supports a relative service-worker script for repository-subpath hosting', async () => {
+    const register = vi.fn((_script: string) => Promise.resolve());
+    await registerAppServiceWorker({ isProduction: true, serviceWorker: { register }, scriptURL: './sw.js' });
+    expect(register).toHaveBeenCalledWith('./sw.js');
+  });
+
   it('does not register in development or unsupported browsers', async () => {
     const register = vi.fn((_script: string) => Promise.resolve());
     await expect(registerAppServiceWorker({ isProduction: false, serviceWorker: { register } })).resolves.toBe(false);

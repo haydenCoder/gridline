@@ -9,4 +9,4 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-void registerAppServiceWorker({ isProduction: import.meta.env.PROD, serviceWorker: navigator.serviceWorker });
+void registerAppServiceWorker({ isProduction: import.meta.env.PROD, serviceWorker: navigator.serviceWorker, scriptURL: './sw.js' });

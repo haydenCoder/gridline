@@ -27,7 +27,11 @@ The current UI also includes a live ADIF import/export workbench and an offline 
 
 ## Develop
 
-Requires Node.js 22.12 or newer.
+Requires Node.js 22.12 or newer. Static assets and the service worker use repository-subpath-safe paths so the same production build works locally or on GitHub Pages.
+
+## Public demo
+
+The production build deploys to **https://haydencoder.github.io/gridline/** through the GitHub Pages workflow after a green test/build run.
 
 ```sh
 npm install
