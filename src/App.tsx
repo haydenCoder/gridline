@@ -45,10 +45,15 @@ export default function App() {
   const [homeLocator, setHomeLocator] = useState('');
   const [clock, setClock] = useState(() => new Date());
   const migrationReady = useRef(false);
+  const [storageError, setStorageError] = useState(false);
 
   useEffect(() => {
+    let active = true;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
-    if (migrationReady.current) void putQsos(contacts);
+    if (migrationReady.current) {
+      void putQsos(contacts).catch(() => { if (active) setStorageError(true); });
+    }
+    return () => { active = false; };
   }, [contacts]);
 
   useEffect(() => {
@@ -61,7 +66,7 @@ export default function App() {
         current.forEach(contact => merged.set(contact.id, contact));
         return [...merged.values()].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
       });
-    });
+    }).catch(() => { if (active) setStorageError(true); });
     return () => { active = false; };
   }, []);
 
@@ -138,7 +143,7 @@ export default function App() {
           <div className="sidebar-note">
             <span className="signal-bars" aria-hidden="true">▂▄▆█</span>
             <strong>Your log stays yours.</strong>
-            <p>No account, cloud, or radio hardware required. Contacts are stored on this device.</p>
+            <p>No account, cloud, or radio hardware required. Contacts are stored on this device.</p>{storageError && <p role="alert" className="storage-warning">IndexedDB is unavailable. Your contacts remain in localStorage for this session.</p>}
           </div>
         </aside>
 
