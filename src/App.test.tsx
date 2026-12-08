@@ -29,4 +29,47 @@ describe('Gridline logbook', () => {
     expect(screen.queryByRole('row', { name: /VR2XLM/i })).not.toBeInTheDocument();
     expect(screen.getByText(/no contacts match/i)).toBeInTheDocument();
   });
+
+  it('shows a standards-based ADIF preview for the current contacts', () => {
+    render(<App />);
+
+    fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'vr2xlm' } });
+    fireEvent.click(screen.getByRole('button', { name: /log contact/i }));
+    fireEvent.click(screen.getByRole('button', { name: /import \/ export/i }));
+
+    const preview = screen.getByLabelText(/ADIF export preview/i) as HTMLTextAreaElement;
+    expect(preview.value).toContain('<ADIF_VER:5:S>3.1.8');
+    expect(preview.value).toContain('<CALL:6:S>VR2XLM');
+  });
+
+  it('plots a logged QSO on the offline grid map', () => {
+    render(<App />);
+
+    fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'VR2XLM' } });
+    fireEvent.change(screen.getByLabelText(/grid square/i), { target: { value: 'JO62' } });
+    fireEvent.click(screen.getByRole('button', { name: /log contact/i }));
+    fireEvent.click(screen.getByRole('button', { name: /grid map/i }));
+
+    expect(screen.getByRole('img', { name: /schematic equirectangular contacts map/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'VR2XLM, grid JO62' })).toBeInTheDocument();
+  });
+
+  it('previews a new ADIF record before importing it into the logbook', () => {
+    const adif = '<CALL:5:S>K1ABC\n<QSO_DATE:8:D>20261208\n<TIME_ON:6:T>143000\n<FREQ:6:N>14.074\n<MODE:3:E>FT8\n<GRIDSQUARE:4>FN31\n<RST_SENT:3:S>-05\n<RST_RCVD:3:S>-10\n<EOR>';
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: /import \/ export/i }));
+    fireEvent.click(screen.getByRole('button', { name: /import adif/i }));
+    fireEvent.change(screen.getByLabelText(/ADIF import input/i), { target: { value: adif } });
+    fireEvent.click(screen.getByRole('button', { name: /preview import/i }));
+
+    expect(screen.getByText('1 new contact', { exact: false })).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /K1ABC/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^import 1 contact$/i }));
+    expect(screen.getByText(/imported 1 contact/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /logbook/i }));
+    expect(screen.getByRole('row', { name: /K1ABC.*FN31/i })).toBeInTheDocument();
+  });
 });

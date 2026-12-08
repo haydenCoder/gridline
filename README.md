@@ -12,7 +12,7 @@ The goal is a fast, reliable station workspace for logging contacts, inspecting 
 - Four- and six-character Maidenhead validation, grid-centre coordinates, great-circle distance, and initial bearing
 - Unit and React integration tests, strict TypeScript checking, and a production build
 
-The interchange workbench and contacts map shown as **SOON** in the UI are roadmap items, not working features yet.
+The current UI also includes a live ADIF import/export workbench and an offline SVG contacts map. A generic Cabrillo v3 serializer and installable PWA packaging are next on the roadmap.
 
 ![Gridline's first tested QSO entry](docs/images/001-first-logger.png)
 

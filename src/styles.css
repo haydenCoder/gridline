@@ -33,7 +33,7 @@ button, a, input, select { outline-offset: 4px; }
 .sidebar { min-height: calc(100vh - 82px); padding: 38px 24px; border-right: 1px solid var(--border); display: flex; flex-direction: column; }
 .eyebrow { margin: 0 0 12px; color: var(--muted); font: 600 9px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1.8px; }
 .sidebar nav { display: grid; gap: 8px; margin-top: 14px; }
-.nav-item { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 7px; min-height: 44px; padding: 0 13px; border: 1px solid transparent; border-radius: 9px; color: #b8c6bd; font-size: 13px; }
+.nav-item { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 7px; min-height: 44px; padding: 0 13px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #b8c6bd; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
 .nav-item span { color: var(--muted); font-size: 18px; }
 .nav-item small { font: 600 8px ui-monospace, monospace; color: var(--muted); }
 .nav-item.active { background: #213126; border-color: #3d5137; color: var(--accent); }

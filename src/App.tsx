@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { createQsoRecord } from './domain/qso';
-import type { QsoRecord } from './domain/qso';
+import type { QsoInput, QsoRecord } from './domain/qso';
+import InterchangeWorkbench from './components/InterchangeWorkbench';
+import ContactsMap from './components/ContactsMap';
 import './styles.css';
 
 const STORAGE_KEY = 'gridline.qsos.v1';
@@ -36,6 +38,7 @@ export default function App() {
   const [contacts, setContacts] = useState<QsoRecord[]>(loadContacts);
   const [form, setForm] = useState(blankForm);
   const [query, setQuery] = useState('');
+  const [activeView, setActiveView] = useState<'logbook' | 'interchange' | 'map'>('logbook');
   const [clock, setClock] = useState(() => new Date());
 
   useEffect(() => {
@@ -73,6 +76,11 @@ export default function App() {
     setForm((current) => ({ ...blankForm(), frequencyMHz: current.frequencyMHz, mode: current.mode }));
   }
 
+  function importContacts(records: QsoInput[]) {
+    const imported = records.map((qso) => createQsoRecord(qso, globalThis.crypto.randomUUID()));
+    setContacts((current) => [...imported, ...current]);
+  }
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -90,9 +98,9 @@ export default function App() {
         <aside className="sidebar">
           <p className="eyebrow">STATION DESK</p>
           <nav aria-label="Workspace">
-            <a className="nav-item active" href="#logbook"><span>⌁</span>Logbook<small>{contacts.length}</small></a>
-            <span className="nav-item disabled" title="The interchange workbench is under development"><span>⇄</span>Import / Export<small>SOON</small></span>
-            <span className="nav-item disabled" title="The contacts map is under development"><span>◎</span>Grid map<small>SOON</small></span>
+            <button type="button" className={`nav-item ${activeView === 'logbook' ? 'active' : ''}`} onClick={() => setActiveView('logbook')}><span>⌁</span>Logbook<small>{contacts.length}</small></button>
+            <button type="button" className={`nav-item ${activeView === 'interchange' ? 'active' : ''}`} onClick={() => setActiveView('interchange')}><span>⇄</span>Import / Export<small>ADIF</small></button>
+            <button type="button" className={`nav-item ${activeView === 'map' ? 'active' : ''}`} onClick={() => setActiveView('map')}><span>◎</span>Grid map<small>SVG</small></button>
           </nav>
           <div className="sidebar-note">
             <span className="signal-bars" aria-hidden="true">▂▄▆█</span>
@@ -102,6 +110,8 @@ export default function App() {
         </aside>
 
         <main id="main" className="main-content">
+          {activeView === 'logbook' ? (
+            <>
           <section className="page-heading">
             <div>
               <p className="eyebrow">OPERATIONS / LOGBOOK</p>
@@ -164,6 +174,15 @@ export default function App() {
               <footer className="log-footer"><span>NEWEST FIRST</span><span>Stored locally · no upload</span></footer>
             </section>
           </div>
+            </>
+          ) : activeView === 'interchange' ? (
+            <InterchangeWorkbench contacts={contacts} onImport={importContacts} />
+          ) : (
+            <section className="map-page" aria-labelledby="map-title">
+              <div className="page-heading"><div><p className="eyebrow">GEOGRAPHY / MAIDENHEAD</p><h1 id="map-title">Your signal.<br /><em>Across the grid.</em></h1></div></div>
+              <ContactsMap contacts={contacts} homeLocator="" />
+            </section>
+          )}
         </main>
       </div>
     </div>

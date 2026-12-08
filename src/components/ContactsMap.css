@@ -1,0 +1,17 @@
+.contacts-map { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: 13px; background: #0f1c19; }
+.contacts-map__badge { position: absolute; z-index: 1; top: 15px; right: 15px; padding: 6px 8px; border: 1px solid #42574d; border-radius: 5px; background: #102019dd; color: #a3b4a9; font: 600 8px ui-monospace, monospace; letter-spacing: 1px; }
+.contacts-map__canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; }
+.contacts-map__ocean { fill: #102621; }
+.contacts-map__graticule line { stroke: #2b4840; stroke-width: 1; }
+.contacts-map__graticule text { fill: #718f80; font: 12px ui-monospace, monospace; }
+.contacts-map__route { fill: none; stroke: #b6d785; stroke-width: 1.6; stroke-dasharray: 5 5; opacity: .72; }
+.contacts-map__marker circle { fill: #d5ec9b; stroke: #314c2a; stroke-width: 3; }
+.contacts-map__marker text { fill: #e9f2d8; font: 600 15px ui-monospace, monospace; paint-order: stroke; stroke: #102019; stroke-width: 4px; }
+.contacts-map__home circle { fill: #e3b666; stroke: #573e1d; stroke-width: 3; }
+.contacts-map__home text { fill: #f0ca85; font: 600 14px ui-monospace, monospace; paint-order: stroke; stroke: #102019; stroke-width: 4px; }
+.contacts-map__routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 0; padding: 0; border-top: 1px solid var(--border); list-style: none; }
+.contacts-map__routes li { display: grid; gap: 5px; padding: 16px 20px; }
+.contacts-map__routes li + li { border-left: 1px solid var(--border); }
+.contacts-map__routes strong { color: var(--accent); font: 600 12px ui-monospace, monospace; }
+.contacts-map__routes span, .contacts-map__hint { color: var(--muted); font: 10px ui-monospace, monospace; }
+.contacts-map__hint { margin: 0; padding: 18px 20px; }

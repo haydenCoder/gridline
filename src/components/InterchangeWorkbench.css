@@ -1,0 +1,16 @@
+.workbench-tabs { display: flex; gap: 8px; }
+.workbench-tabs button, .secondary-button { min-height: 38px; padding: 0 14px; border: 1px solid var(--border); border-radius: 7px; background: var(--panel-soft); color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; }
+.workbench-tabs button.selected { border-color: #6d8057; background: #263623; color: var(--accent); }
+.workbench-actions .primary-button:disabled { opacity: .4; cursor: not-allowed; }
+.import-summary { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid #526243; border-radius: 8px; background: #1e2c20; }
+.import-summary strong { color: var(--accent); font: 600 18px Georgia, serif; }
+.import-summary span { color: var(--muted); font-size: 11px; }
+.success-message { margin: 0; padding: 13px; border: 1px solid #526243; border-radius: 8px; color: var(--accent); background: #1e2c20; }
+.error-message { margin: 0; padding: 13px; border: 1px solid #83594f; border-radius: 8px; color: #f1b4a9; background: #2b1d19; }
+.interchange-page { display: grid; gap: 34px; }
+.workbench-panel { max-width: 980px; }
+.workbench-body { display: grid; gap: 18px; padding: 22px; }
+.workbench-intro { max-width: 700px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+.adif-editor { width: 100%; min-height: 430px; padding: 16px; resize: vertical; border: 1px solid #33483d; border-radius: 8px; background: #0b1612; color: #c9dcbf; font: 11px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.workbench-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; color: var(--muted); font: 10px ui-monospace, monospace; }
+.download-button { display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; }
