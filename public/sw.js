@@ -1,4 +1,5 @@
-const CACHE_NAME = 'gridline-shell-v3';
+const CACHE_MANAGER = 'network-first for navigation; cache-first for immutable assets';
+const CACHE_NAME = 'gridline-shell-v4';
 const SHELL = ['./', './manifest.webmanifest', './gridline-icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
