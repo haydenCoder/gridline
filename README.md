@@ -4,9 +4,17 @@ Gridline is a local-first amateur-radio logbook built with React, TypeScript, an
 
 The goal is a fast, reliable station workspace for logging contacts, inspecting Maidenhead-grid activity, and exchanging standards-compliant ADIF and Cabrillo files. Data stays in the browser; no account is required.
 
-## Status
+## Current vertical slice
 
-Early development. The current roadmap and implemented features are recorded here as the project develops; unimplemented items are not presented as working features.
+- Keyboard-accessible QSO entry with callsign, frequency, UTC timestamp, mode, signal reports, and optional Maidenhead grid
+- Local contact table, live UTC clock, summary counters, and reload persistence in `localStorage`
+- ADIF 3.1.8 ADI serialization/parsing for multiple QSOs, including preservation of unfamiliar fields and declared types
+- Four- and six-character Maidenhead validation, grid-centre coordinates, great-circle distance, and initial bearing
+- Unit and React integration tests, strict TypeScript checking, and a production build
+
+The interchange workbench and contacts map shown as **SOON** in the UI are roadmap items, not working features yet.
+
+![Gridline's first tested QSO entry](docs/images/001-first-logger.png)
 
 ## Planned milestones
 

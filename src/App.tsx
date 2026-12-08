@@ -1,0 +1,155 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
+import { createQsoRecord } from './domain/qso';
+import type { QsoRecord } from './domain/qso';
+import './styles.css';
+
+const STORAGE_KEY = 'gridline.qsos.v1';
+const modes = ['FT8', 'FT4', 'SSB', 'CW', 'FM', 'RTTY', 'PSK31', 'JS8'];
+
+function blankForm() {
+  return {
+    callsign: '',
+    timestamp: new Date().toISOString(),
+    frequencyMHz: '14.074',
+    mode: 'FT8',
+    grid: '',
+    rstSent: '-05',
+    rstReceived: '-05',
+  };
+}
+
+function loadContacts(): QsoRecord[] {
+  try {
+    const records: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(records) ? records as QsoRecord[] : [];
+  } catch {
+    return [];
+  }
+}
+
+function formatUtc(value: string) {
+  return `${value.replace('T', ' ').slice(0, 16)} UTC`;
+}
+
+export default function App() {
+  const [contacts, setContacts] = useState<QsoRecord[]>(loadContacts);
+  const [form, setForm] = useState(blankForm);
+  const [clock, setClock] = useState(() => new Date());
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
+  }, [contacts]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const workedGrids = useMemo(
+    () => new Set(contacts.map((contact) => contact.grid).filter(Boolean)).size,
+    [contacts],
+  );
+
+  function update(field: keyof ReturnType<typeof blankForm>, value: string) {
+    setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  function logContact(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const record = createQsoRecord({
+      ...form,
+      frequencyMHz: Number(form.frequencyMHz),
+    }, globalThis.crypto.randomUUID());
+    setContacts((current) => [record, ...current]);
+    setForm((current) => ({ ...blankForm(), frequencyMHz: current.frequencyMHz, mode: current.mode }));
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#main" aria-label="Gridline home">
+          <span className="brand-mark" aria-hidden="true">G</span>
+          <span><strong>Gridline</strong><small>AMATEUR RADIO LOGBOOK</small></span>
+        </a>
+        <div className="topbar-status">
+          <span className="local-status"><i />LOCAL FIRST</span>
+          <time dateTime={clock.toISOString()}>{clock.toISOString().slice(11, 19)} UTC</time>
+        </div>
+      </header>
+
+      <div className="workspace">
+        <aside className="sidebar">
+          <p className="eyebrow">STATION DESK</p>
+          <nav aria-label="Workspace">
+            <a className="nav-item active" href="#logbook"><span>⌁</span>Logbook<small>{contacts.length}</small></a>
+            <span className="nav-item disabled" title="The interchange workbench is under development"><span>⇄</span>Import / Export<small>SOON</small></span>
+            <span className="nav-item disabled" title="The contacts map is under development"><span>◎</span>Grid map<small>SOON</small></span>
+          </nav>
+          <div className="sidebar-note">
+            <span className="signal-bars" aria-hidden="true">▂▄▆█</span>
+            <strong>Your log stays yours.</strong>
+            <p>No account, cloud, or radio hardware required. Contacts are stored on this device.</p>
+          </div>
+        </aside>
+
+        <main id="main" className="main-content">
+          <section className="page-heading">
+            <div>
+              <p className="eyebrow">OPERATIONS / LOGBOOK</p>
+              <h1>Every contact.<br /><em>One clear grid.</em></h1>
+            </div>
+            <div className="station-chip"><span>STATION</span><strong>LOCAL / 01</strong><small>Manual entry</small></div>
+          </section>
+
+          <section className="stats" aria-label="Logbook summary">
+            <article><span className="stat-icon">⌁</span><div><strong>{`${contacts.length} ${contacts.length === 1 ? 'contact' : 'contacts'}`}</strong><span>logged on this device</span></div></article>
+            <article><span className="stat-icon">◎</span><div><strong>{workedGrids}</strong><span>grid squares worked</span></div></article>
+            <article><span className="stat-icon">↗</span><div><strong>{contacts[0]?.callsign || '—'}</strong><span>latest station</span></div></article>
+          </section>
+
+          <div className="log-layout">
+            <section className="panel entry-panel" aria-labelledby="new-contact-title">
+              <div className="panel-heading"><div><p className="eyebrow">NEW TRANSMISSION RECORD</p><h2 id="new-contact-title">Log a contact</h2></div><span className="key-hint">Q</span></div>
+              <form onSubmit={logContact}>
+                <label>Callsign<input aria-label="Callsign" required autoComplete="off" placeholder="VR2XLM" value={form.callsign} onChange={(event) => update('callsign', event.target.value)} /></label>
+                <div className="field-row">
+                  <label>Frequency (MHz)<input aria-label="Frequency (MHz)" required type="number" min="0.000001" step="0.000001" value={form.frequencyMHz} onChange={(event) => update('frequencyMHz', event.target.value)} /></label>
+                  <label>Mode<select aria-label="Mode" value={form.mode} onChange={(event) => update('mode', event.target.value)}>{modes.map((mode) => <option key={mode}>{mode}</option>)}</select></label>
+                </div>
+                <label>UTC timestamp<input aria-label="UTC timestamp" required spellCheck={false} value={form.timestamp} onChange={(event) => update('timestamp', event.target.value)} /></label>
+                <label>Grid square <span className="optional">OPTIONAL</span><input aria-label="Grid square" autoComplete="off" placeholder="JO62" value={form.grid} onChange={(event) => update('grid', event.target.value)} /></label>
+                <div className="field-row">
+                  <label>RST sent<input aria-label="RST sent" value={form.rstSent} onChange={(event) => update('rstSent', event.target.value)} /></label>
+                  <label>RST received<input aria-label="RST received" value={form.rstReceived} onChange={(event) => update('rstReceived', event.target.value)} /></label>
+                </div>
+                <button className="primary-button" type="submit"><span>＋</span>Log contact</button>
+              </form>
+            </section>
+
+            <section id="logbook" className="panel log-panel" aria-labelledby="contact-log-title">
+              <div className="panel-heading"><div><p className="eyebrow">STATION HISTORY</p><h2 id="contact-log-title">Contact log</h2></div><span className="live-label"><i />LOCAL</span></div>
+              {contacts.length === 0 ? (
+                <div className="empty-log"><span aria-hidden="true">⌁</span><h3>Your frequency is clear.</h3><p>Log your first QSO and it will appear here.</p></div>
+              ) : (
+                <div className="table-scroll"><table>
+                  <thead><tr><th>TIME (UTC)</th><th>STATION</th><th>FREQ / MODE</th><th>GRID</th><th>RST</th></tr></thead>
+                  <tbody>{contacts.map((contact) => (
+                    <tr key={contact.id}>
+                      <td><time dateTime={contact.timestamp}>{formatUtc(contact.timestamp)}</time></td>
+                      <td><strong className="callsign">{contact.callsign}</strong></td>
+                      <td><strong>{contact.frequencyMHz}</strong><span className="mode-tag">{contact.mode}</span></td>
+                      <td>{contact.grid || '—'}</td>
+                      <td>{contact.rstSent} / {contact.rstReceived}</td>
+                    </tr>
+                  ))}</tbody>
+                </table></div>
+              )}
+              <footer className="log-footer"><span>NEWEST FIRST</span><span>Stored locally · no upload</span></footer>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
