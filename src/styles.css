@@ -12,6 +12,8 @@
   --muted: #91a49a;
   --accent: #d5ec9b;
   --accent-dark: #1b2a1c;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
 }
 
 * { box-sizing: border-box; }

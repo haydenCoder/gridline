@@ -18,7 +18,7 @@ export default function StatsPanel({ stats, onInspectGrid, onStartLogging }: {
       <article><span>CONTACTS</span><strong>{plural(stats.totals.qsos, 'QSO')}</strong><small>all local records</small></article>
       <article><span>UNIQUE STATIONS</span><strong>{stats.totals.callsigns}</strong><small>normalized callsigns</small></article>
       <article><span>WORKED FIELDS</span><strong>{stats.totals.grids}</strong><small>four-character Maidenhead squares</small></article>
-      <article><span>RECOGNISED BANDS</span><strong>{stats.totals.bands}</strong><small>{plural(stats.unmappedCount, 'unmapped frequency')}</small></article>
+      <article><span>RECOGNISED BANDS</span><strong>{stats.totals.bands}</strong><small>{`${stats.unmappedCount} ${stats.unmappedCount === 1 ? 'unmapped frequency' : 'unmapped frequencies'}`}</small></article>
     </div>
     <div className="analysis-columns">
       <section className="panel band-panel" aria-labelledby="band-activity-title">

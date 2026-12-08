@@ -23,6 +23,7 @@ describe('statistics panel', () => {
   it('shows an actionable empty state rather than a misleading empty chart', () => {
     const start = vi.fn();
     render(<StatsPanel stats={summarizeQsos([])} onInspectGrid={() => {}} onStartLogging={start} />);
+    expect(screen.getByText('0 unmapped frequencies')).toBeInTheDocument();
     expect(screen.getByText(/no band activity yet/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Log a contact' }));
     expect(start).toHaveBeenCalledOnce();
