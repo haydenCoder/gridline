@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App';
 
@@ -112,6 +112,14 @@ describe('Gridline logbook', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Inspect JO62' }));
     expect(screen.getByLabelText('Search contacts')).toHaveValue('JO62');
     expect(screen.getAllByRole('row')).toHaveLength(3);
+  });
+
+  it('reaches statistics through the compact mobile navigation', () => {
+    render(<App />);
+    const navigation = document.querySelector<HTMLElement>('.mobile-workspace')!;
+    navigation.style.display = 'flex';
+    fireEvent.click(within(navigation).getByRole('button', { name: 'Stats' }));
+    expect(screen.getByRole('heading', { name: 'Band activity' })).toBeInTheDocument();
   });
 
   it('switches file format metadata when selecting Cabrillo', () => {

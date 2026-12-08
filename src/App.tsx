@@ -6,6 +6,7 @@ import InterchangeWorkbench from './components/InterchangeWorkbench';
 import { loadMigratedQsos, putQsos } from './data/qsoStore';
 import ContactsMap from './components/ContactsMap';
 import StatsPanel from './components/StatsPanel';
+import WorkspaceNavigation, { type WorkspaceView } from './components/WorkspaceNavigation';
 import { summarizeQsos } from './domain/stats';
 import './styles.css';
 
@@ -43,7 +44,7 @@ export default function App() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [form, setForm] = useState(blankForm);
   const [query, setQuery] = useState('');
-  const [activeView, setActiveView] = useState<'logbook' | 'statistics' | 'interchange' | 'map'>('logbook');
+  const [activeView, setActiveView] = useState<WorkspaceView>('logbook');
   const [homeLocator, setHomeLocator] = useState('');
   const [clock, setClock] = useState(() => new Date());
   const migrationReady = useRef(false);
@@ -134,18 +135,16 @@ export default function App() {
       <div className="workspace">
         <aside className="sidebar">
           <p className="eyebrow">STATION DESK</p>
-          <nav aria-label="Workspace">
-            <button type="button" className={`nav-item ${activeView === 'logbook' ? 'active' : ''}`} onClick={() => setActiveView('logbook')}><span>⌁</span>Logbook<small>{contacts.length}</small></button>
-            <button type="button" className={`nav-item ${activeView === 'statistics' ? 'active' : ''}`} onClick={() => setActiveView('statistics')}><span>≋</span>Statistics<small>LOCAL</small></button>
-            <button type="button" className={`nav-item ${activeView === 'interchange' ? 'active' : ''}`} onClick={() => setActiveView('interchange')}><span>⇄</span>Import / Export<small>FILES</small></button>
-            <button type="button" className={`nav-item ${activeView === 'map' ? 'active' : ''}`} onClick={() => setActiveView('map')}><span>◎</span>Grid map<small>SVG</small></button>
-          </nav>
+          <div className="desktop-navigation">
+            <WorkspaceNavigation variant="sidebar" contactCount={contacts.length} activeView={activeView} onSelect={setActiveView} />
+          </div>
           <div className="sidebar-note">
             <span className="signal-bars" aria-hidden="true">▂▄▆█</span>
             <strong>Your log stays yours.</strong>
             <p>No account, cloud, or radio hardware required. Contacts are stored on this device.</p>{storageError && <p role="alert" className="storage-warning">IndexedDB is unavailable. Your contacts remain in localStorage for this session.</p>}
           </div>
         </aside>
+        <WorkspaceNavigation variant="mobile" contactCount={contacts.length} activeView={activeView} onSelect={setActiveView} />
 
         <main id="main" className="main-content">
           {activeView === 'logbook' ? (

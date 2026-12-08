@@ -11,7 +11,7 @@ The goal is a fast, reliable station workspace for logging contacts, inspecting 
 - Band/mode statistics, unique station totals, four-character worked-grid aggregation, and one-click inspection of matching contacts
 - ADIF 3.1.8 ADI serialization/parsing for multiple QSOs, including preservation of unfamiliar fields and declared types
 - Four- and six-character Maidenhead validation, grid-centre coordinates, great-circle distance, and initial bearing
-- Unit and React integration tests, strict TypeScript checking, and a production build
+- Compact mobile navigation, responsive statistics, unit and React integration tests, strict TypeScript checking, and a production build
 
 The UI includes a live ADIF import/export workbench and an offline SVG contacts map. The **Cabrillo** tab provides a station-profiled Cabrillo 3.0 exporter with persisted station fields, normalized callsigns/grids, mode abbreviations (SSB → PH, RTTY → RY, FT4/FT8/JS8 → DG, PSK31 → PK), and `.cbr` downloads.
 

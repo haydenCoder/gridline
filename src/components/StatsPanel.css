@@ -1,8 +1,8 @@
 .analysis-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 32px 0 22px; }
 .analysis-metrics article { padding: 20px; border: 1px solid var(--border); border-radius: 11px; background: #14211d99; }
-.analysis-metrics article > span { color: var(--muted); font: 600 9px var(--mono); letter-spacing: 1px; }
+.analysis-metrics article > span { color: var(--muted); font: 600 10px var(--mono); letter-spacing: 1px; }
 .analysis-metrics strong { display: block; margin: 12px 0 5px; color: var(--accent); font: 500 31px Georgia, serif; }
-.analysis-metrics small { color: var(--muted); font-size: 10px; line-height: 1.5; }
+.analysis-metrics small { color: var(--muted); font-size: 11px; line-height: 1.5; }
 .analysis-columns { display: grid; grid-template-columns: 1.4fr .9fr; gap: 20px; align-items: stretch; }
 .band-activity { padding: 20px 22px 19px; }
 .band-row { display: grid; grid-template-columns: 52px minmax(80px, 1fr) 80px; gap: 16px; align-items: center; padding: 13px 0; }
