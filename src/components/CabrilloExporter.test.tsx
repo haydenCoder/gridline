@@ -18,6 +18,7 @@ function setup() {
 describe('Cabrillo export workflow', () => {
   it('previews a normalized station profile and names the downloaded file', () => {
     setup();
+    expect(screen.getByText('1 QSO')).toBeInTheDocument();
     const preview = screen.getByLabelText<HTMLTextAreaElement>('Cabrillo export preview');
     expect(preview.value).toContain('CALLSIGN: VR2XLM');
     expect(preview.value).toContain('GRID-LOCATOR: OL72');
