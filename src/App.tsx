@@ -35,6 +35,7 @@ function formatUtc(value: string) {
 export default function App() {
   const [contacts, setContacts] = useState<QsoRecord[]>(loadContacts);
   const [form, setForm] = useState(blankForm);
+  const [query, setQuery] = useState('');
   const [clock, setClock] = useState(() => new Date());
 
   useEffect(() => {
@@ -50,6 +51,13 @@ export default function App() {
     () => new Set(contacts.map((contact) => contact.grid).filter(Boolean)).size,
     [contacts],
   );
+  const visibleContacts = useMemo(() => {
+    const needle = query.trim().toUpperCase();
+    if (!needle) return contacts;
+    return contacts.filter((contact) =>
+      [contact.callsign, contact.grid, contact.mode].some((value) => value.includes(needle)),
+    );
+  }, [contacts, query]);
 
   function update(field: keyof ReturnType<typeof blankForm>, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -129,12 +137,20 @@ export default function App() {
 
             <section id="logbook" className="panel log-panel" aria-labelledby="contact-log-title">
               <div className="panel-heading"><div><p className="eyebrow">STATION HISTORY</p><h2 id="contact-log-title">Contact log</h2></div><span className="live-label"><i />LOCAL</span></div>
+              <div className="contact-tools">
+                <label>
+                  <span className="sr-only">Search contacts</span>
+                  <input aria-label="Search contacts" placeholder="Search callsign, grid, or mode…" value={query} onChange={(event) => setQuery(event.target.value)} />
+                </label>
+              </div>
               {contacts.length === 0 ? (
                 <div className="empty-log"><span aria-hidden="true">⌁</span><h3>Your frequency is clear.</h3><p>Log your first QSO and it will appear here.</p></div>
+              ) : visibleContacts.length === 0 ? (
+                <div className="empty-log no-matches"><h3>No contacts match “{query}”.</h3><p>Try another callsign, grid, or mode.</p></div>
               ) : (
                 <div className="table-scroll"><table>
                   <thead><tr><th>TIME (UTC)</th><th>STATION</th><th>FREQ / MODE</th><th>GRID</th><th>RST</th></tr></thead>
-                  <tbody>{contacts.map((contact) => (
+                  <tbody>{visibleContacts.map((contact) => (
                     <tr key={contact.id}>
                       <td><time dateTime={contact.timestamp}>{formatUtc(contact.timestamp)}</time></td>
                       <td><strong className="callsign">{contact.callsign}</strong></td>

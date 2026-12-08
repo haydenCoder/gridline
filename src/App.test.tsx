@@ -18,4 +18,15 @@ describe('Gridline logbook', () => {
     expect(row).toBeInTheDocument();
     expect(screen.getByText('1 contact', { exact: false })).toBeInTheDocument();
   });
+
+  it('filters the visible contact table by callsign', () => {
+    render(<App />);
+
+    fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'VR2XLM' } });
+    fireEvent.click(screen.getByRole('button', { name: /log contact/i }));
+    fireEvent.change(screen.getByLabelText(/search contacts/i), { target: { value: 'W1AW' } });
+
+    expect(screen.queryByRole('row', { name: /VR2XLM/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/no contacts match/i)).toBeInTheDocument();
+  });
 });
