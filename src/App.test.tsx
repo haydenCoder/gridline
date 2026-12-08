@@ -72,4 +72,17 @@ describe('Gridline logbook', () => {
     fireEvent.click(screen.getByRole('button', { name: /logbook/i }));
     expect(screen.getByRole('row', { name: /K1ABC.*FN31/i })).toBeInTheDocument();
   });
+
+  it('lets the operator set a home grid for great-circle route summaries', () => {
+    const { container } = render(<App />);
+    fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'VR2XLM' } });
+    fireEvent.change(screen.getByLabelText(/grid square/i), { target: { value: 'JO62' } });
+    fireEvent.click(screen.getByRole('button', { name: /log contact/i }));
+    fireEvent.click(screen.getByRole('button', { name: /grid map/i }));
+    fireEvent.change(screen.getByLabelText(/home grid/i), { target: { value: 'FN31' } });
+
+    expect(container.querySelector('path[data-contact-id]')).not.toBeNull();
+    expect(screen.getAllByText(/initial bearing/i)).not.toHaveLength(0);
+  });
 });
+

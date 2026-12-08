@@ -39,6 +39,7 @@ export default function App() {
   const [form, setForm] = useState(blankForm);
   const [query, setQuery] = useState('');
   const [activeView, setActiveView] = useState<'logbook' | 'interchange' | 'map'>('logbook');
+  const [homeLocator, setHomeLocator] = useState('');
   const [clock, setClock] = useState(() => new Date());
 
   useEffect(() => {
@@ -180,7 +181,8 @@ export default function App() {
           ) : (
             <section className="map-page" aria-labelledby="map-title">
               <div className="page-heading"><div><p className="eyebrow">GEOGRAPHY / MAIDENHEAD</p><h1 id="map-title">Your signal.<br /><em>Across the grid.</em></h1></div></div>
-              <ContactsMap contacts={contacts} homeLocator="" />
+              <div className="panel home-grid-control"><label>Home grid <span className="optional">OPTIONAL</span><input aria-label="Home grid" autoComplete="off" placeholder="e.g. FN31" value={homeLocator} onChange={(event) => setHomeLocator(event.target.value)} /></label><p>Set your station’s Maidenhead locator to draw great-circle routes, distances, and initial bearings. No map tiles or network requests are used.</p></div>
+              <ContactsMap contacts={contacts} homeLocator={homeLocator} />
             </section>
           )}
         </main>
