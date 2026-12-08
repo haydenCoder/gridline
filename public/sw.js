@@ -1,4 +1,4 @@
-const CACHE_MANAGER = 'network-first for navigation; cache-first for immutable assets';
+// Navigation stays fresh online and falls back to the cached shell offline.
 const CACHE_NAME = 'gridline-shell-v4';
 const SHELL = ['./', './manifest.webmanifest', './gridline-icon.svg'];
 self.addEventListener('install', event => {
