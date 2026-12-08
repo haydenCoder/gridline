@@ -92,6 +92,11 @@ tbody tr:hover { background: #1c2b23; }
 td time { color: #7f9486; font-size: 9px; }
 td .callsign { color: var(--accent); font-size: 13px; letter-spacing: .6px; }
 .mode-tag { display: inline-block; margin-left: 8px; padding: 3px 5px; border: 1px solid #41523d; border-radius: 4px; color: #bac9a6; font-size: 8px; }
+.row-actions { display: flex; gap: 6px; }
+.row-actions button, .entry-actions .secondary-button { padding: 4px 7px; border: 1px solid #4a5b4f; border-radius: 5px; background: transparent; color: #bcc9bc; font: 9px ui-monospace, monospace; cursor: pointer; }
+.row-actions .danger-button, .entry-actions .secondary-button { border-color: #685047; color: #dfaaa0; }
+.entry-actions { display: grid; grid-template-columns: 1fr auto; gap: 9px; }
+.entry-actions:has(.secondary-button) .primary-button { width: 100%; }
 .log-footer { display: flex; justify-content: space-between; padding: 13px 17px; color: #9aaca0; font: 500 9px ui-monospace, monospace; letter-spacing: .5px; }
 
 @media (max-width: 1100px) {

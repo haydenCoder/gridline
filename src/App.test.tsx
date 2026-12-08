@@ -84,5 +84,31 @@ describe('Gridline logbook', () => {
     expect(container.querySelector('path[data-contact-id]')).not.toBeNull();
     expect(screen.getAllByText(/initial bearing/i)).not.toHaveLength(0);
   });
+
+  it('edits an existing contact without creating a duplicate', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'VR2XLM' } });
+    fireEvent.click(screen.getByRole('button', { name: /log contact/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit VR2XLM' }));
+    fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'K1ABC' } });
+    fireEvent.click(screen.getByRole('button', { name: /save contact/i }));
+
+    expect(screen.getByRole('row', { name: /K1ABC/i })).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /VR2XLM/i })).not.toBeInTheDocument();
+    expect(screen.getByText('1 contact', { exact: false })).toBeInTheDocument();
+  });
+
+  it('requires confirmation before deleting a contact', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'VR2XLM' } });
+    fireEvent.click(screen.getByRole('button', { name: /log contact/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete VR2XLM' }));
+    expect(screen.getByRole('row', { name: /VR2XLM/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete VR2XLM' }));
+    expect(screen.queryByRole('row', { name: /VR2XLM/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/your frequency is clear/i)).toBeInTheDocument();
+  });
 });
+
 

@@ -7,7 +7,7 @@ The goal is a fast, reliable station workspace for logging contacts, inspecting 
 ## Current vertical slice
 
 - Keyboard-accessible QSO entry with callsign, frequency, UTC timestamp, mode, signal reports, and optional Maidenhead grid
-- Local contact table, live UTC clock, summary counters, and reload persistence in `localStorage`
+- Local contact table, live UTC clock, summary counters, editable/deletable records, and reload persistence in `localStorage` mirrored to IndexedDB with duplicate-safe migration
 - ADIF 3.1.8 ADI serialization/parsing for multiple QSOs, including preservation of unfamiliar fields and declared types
 - Four- and six-character Maidenhead validation, grid-centre coordinates, great-circle distance, and initial bearing
 - Unit and React integration tests, strict TypeScript checking, and a production build

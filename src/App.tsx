@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { createQsoRecord } from './domain/qso';
 import type { QsoInput, QsoRecord } from './domain/qso';
 import InterchangeWorkbench from './components/InterchangeWorkbench';
+import { loadMigratedQsos, putQsos } from './data/qsoStore';
 import ContactsMap from './components/ContactsMap';
 import './styles.css';
 
@@ -21,7 +22,7 @@ function blankForm() {
   };
 }
 
-function loadContacts(): QsoRecord[] {
+function legacyContacts(): QsoRecord[] {
   try {
     const records: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     return Array.isArray(records) ? records as QsoRecord[] : [];
@@ -35,16 +36,34 @@ function formatUtc(value: string) {
 }
 
 export default function App() {
-  const [contacts, setContacts] = useState<QsoRecord[]>(loadContacts);
+  const [contacts, setContacts] = useState<QsoRecord[]>(legacyContacts);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [form, setForm] = useState(blankForm);
   const [query, setQuery] = useState('');
   const [activeView, setActiveView] = useState<'logbook' | 'interchange' | 'map'>('logbook');
   const [homeLocator, setHomeLocator] = useState('');
   const [clock, setClock] = useState(() => new Date());
+  const migrationReady = useRef(false);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
+    if (migrationReady.current) void putQsos(contacts);
   }, [contacts]);
+
+  useEffect(() => {
+    let active = true;
+    void loadMigratedQsos().then((migrated) => {
+      if (!active) return;
+      migrationReady.current = true;
+      setContacts(current => {
+        const merged = new Map(migrated.map(contact => [contact.id, contact]));
+        current.forEach(contact => merged.set(contact.id, contact));
+        return [...merged.values()].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+      });
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => setClock(new Date()), 1000);
@@ -72,9 +91,22 @@ export default function App() {
     const record = createQsoRecord({
       ...form,
       frequencyMHz: Number(form.frequencyMHz),
-    }, globalThis.crypto.randomUUID());
-    setContacts((current) => [record, ...current]);
+    }, editingId ?? globalThis.crypto.randomUUID());
+    setContacts(current => editingId
+      ? current.map(contact => contact.id === editingId ? record : contact)
+      : [record, ...current]);
+    setEditingId(null);
     setForm((current) => ({ ...blankForm(), frequencyMHz: current.frequencyMHz, mode: current.mode }));
+  }
+
+  function startEditing(contact: QsoRecord) {
+    setEditingId(contact.id);
+    setForm({ ...contact, frequencyMHz: String(contact.frequencyMHz) });
+  }
+
+  function removeContact(id: string) {
+    setContacts(current => current.filter(contact => contact.id !== id));
+    setConfirmDeleteId(null);
   }
 
   function importContacts(records: QsoInput[]) {
@@ -142,7 +174,7 @@ export default function App() {
                   <label>RST sent<input aria-label="RST sent" value={form.rstSent} onChange={(event) => update('rstSent', event.target.value)} /></label>
                   <label>RST received<input aria-label="RST received" value={form.rstReceived} onChange={(event) => update('rstReceived', event.target.value)} /></label>
                 </div>
-                <button className="primary-button" type="submit"><span>＋</span>Log contact</button>
+                <div className="entry-actions"><button className="primary-button" type="submit"><span>＋</span>{editingId ? 'Save contact' : 'Log contact'}</button>{editingId && <button className="secondary-button" type="button" onClick={() => { setEditingId(null); setForm(blankForm()); }}>Cancel</button>}</div>
               </form>
             </section>
 
@@ -160,7 +192,7 @@ export default function App() {
                 <div className="empty-log no-matches"><h3>No contacts match “{query}”.</h3><p>Try another callsign, grid, or mode.</p></div>
               ) : (
                 <div className="table-scroll"><table>
-                  <thead><tr><th>TIME (UTC)</th><th>STATION</th><th>FREQ / MODE</th><th>GRID</th><th>RST</th></tr></thead>
+                  <thead><tr><th>TIME (UTC)</th><th>STATION</th><th>FREQ / MODE</th><th>GRID</th><th>RST</th><th>ACTIONS</th></tr></thead>
                   <tbody>{visibleContacts.map((contact) => (
                     <tr key={contact.id}>
                       <td><time dateTime={contact.timestamp}>{formatUtc(contact.timestamp)}</time></td>
@@ -168,6 +200,15 @@ export default function App() {
                       <td><strong>{contact.frequencyMHz}</strong><span className="mode-tag">{contact.mode}</span></td>
                       <td>{contact.grid || '—'}</td>
                       <td>{contact.rstSent} / {contact.rstReceived}</td>
+                      <td className="row-actions">{
+                        confirmDeleteId === contact.id ? <>
+                          <button type="button" aria-label={`Confirm delete ${contact.callsign}`} className="danger-button" onClick={() => removeContact(contact.id)}>Confirm</button>
+                          <button type="button" aria-label={`Cancel delete ${contact.callsign}`} onClick={() => setConfirmDeleteId(null)}>Cancel</button>
+                        </> : <>
+                          <button type="button" aria-label={`Edit ${contact.callsign}`} onClick={() => startEditing(contact)}>Edit</button>
+                          <button type="button" aria-label={`Delete ${contact.callsign}`} className="danger-button" onClick={() => setConfirmDeleteId(contact.id)}>Delete</button>
+                        </>
+                      }</td>
                     </tr>
                   ))}</tbody>
                 </table></div>
