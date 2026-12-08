@@ -8,6 +8,7 @@ The goal is a fast, reliable station workspace for logging contacts, inspecting 
 
 - Keyboard-accessible QSO entry with callsign, frequency, UTC timestamp, mode, signal reports, and optional Maidenhead grid
 - Local contact table, live UTC clock, summary counters, editable/deletable records, and reload persistence in `localStorage` mirrored to IndexedDB with duplicate-safe migration
+- Band/mode statistics, unique station totals, four-character worked-grid aggregation, and one-click inspection of matching contacts
 - ADIF 3.1.8 ADI serialization/parsing for multiple QSOs, including preservation of unfamiliar fields and declared types
 - Four- and six-character Maidenhead validation, grid-centre coordinates, great-circle distance, and initial bearing
 - Unit and React integration tests, strict TypeScript checking, and a production build
@@ -20,7 +21,6 @@ Cabrillo support is an intentionally bounded **generic RST + grid / checklog** p
 
 ## Further development
 
-- Station, band, mode, and worked-grid statistics
 - Additional form-level validation and keyboard/browser accessibility checks
 - More complete Cabrillo exchange support, explicitly labelled by profile
 - Additional interchange format and duplicate-import tests

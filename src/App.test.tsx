@@ -98,6 +98,22 @@ describe('Gridline logbook', () => {
     expect(screen.getByText('1 contact', { exact: false })).toBeInTheDocument();
   });
 
+  it('shows accurate statistics and narrows the log to a selected grid field', () => {
+    render(<App />);
+    for (const [callsign, grid] of [['K1ABC', 'JO62AA'], ['K2DEF', 'JO62BO']]) {
+      fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: callsign } });
+      fireEvent.change(screen.getByLabelText(/grid square/i), { target: { value: grid } });
+      fireEvent.click(screen.getByRole('button', { name: /log contact/i }));
+    }
+    fireEvent.click(screen.getByRole('button', { name: /statistics/i }));
+    expect(screen.getByRole('heading', { name: 'Band activity' })).toBeInTheDocument();
+    expect(screen.getByText('20m')).toBeInTheDocument();
+    expect(screen.getByText('1 grid', { exact: false })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect JO62' }));
+    expect(screen.getByLabelText('Search contacts')).toHaveValue('JO62');
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+  });
+
   it('switches file format metadata when selecting Cabrillo', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /import \/ export/i }));

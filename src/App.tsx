@@ -5,6 +5,8 @@ import type { QsoInput, QsoRecord } from './domain/qso';
 import InterchangeWorkbench from './components/InterchangeWorkbench';
 import { loadMigratedQsos, putQsos } from './data/qsoStore';
 import ContactsMap from './components/ContactsMap';
+import StatsPanel from './components/StatsPanel';
+import { summarizeQsos } from './domain/stats';
 import './styles.css';
 
 const STORAGE_KEY = 'gridline.qsos.v1';
@@ -41,7 +43,7 @@ export default function App() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [form, setForm] = useState(blankForm);
   const [query, setQuery] = useState('');
-  const [activeView, setActiveView] = useState<'logbook' | 'interchange' | 'map'>('logbook');
+  const [activeView, setActiveView] = useState<'logbook' | 'statistics' | 'interchange' | 'map'>('logbook');
   const [homeLocator, setHomeLocator] = useState('');
   const [clock, setClock] = useState(() => new Date());
   const migrationReady = useRef(false);
@@ -75,10 +77,7 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const workedGrids = useMemo(
-    () => new Set(contacts.map((contact) => contact.grid).filter(Boolean)).size,
-    [contacts],
-  );
+  const analysis = useMemo(() => summarizeQsos(contacts), [contacts]);
   const visibleContacts = useMemo(() => {
     const needle = query.trim().toUpperCase();
     if (!needle) return contacts;
@@ -137,6 +136,7 @@ export default function App() {
           <p className="eyebrow">STATION DESK</p>
           <nav aria-label="Workspace">
             <button type="button" className={`nav-item ${activeView === 'logbook' ? 'active' : ''}`} onClick={() => setActiveView('logbook')}><span>⌁</span>Logbook<small>{contacts.length}</small></button>
+            <button type="button" className={`nav-item ${activeView === 'statistics' ? 'active' : ''}`} onClick={() => setActiveView('statistics')}><span>≋</span>Statistics<small>LOCAL</small></button>
             <button type="button" className={`nav-item ${activeView === 'interchange' ? 'active' : ''}`} onClick={() => setActiveView('interchange')}><span>⇄</span>Import / Export<small>FILES</small></button>
             <button type="button" className={`nav-item ${activeView === 'map' ? 'active' : ''}`} onClick={() => setActiveView('map')}><span>◎</span>Grid map<small>SVG</small></button>
           </nav>
@@ -160,7 +160,7 @@ export default function App() {
 
           <section className="stats" aria-label="Logbook summary">
             <article><span className="stat-icon">⌁</span><div><strong>{`${contacts.length} ${contacts.length === 1 ? 'contact' : 'contacts'}`}</strong><span>logged on this device</span></div></article>
-            <article><span className="stat-icon">◎</span><div><strong>{workedGrids}</strong><span>grid squares worked</span></div></article>
+            <article><span className="stat-icon">◎</span><div><strong>{analysis.totals.grids}</strong><span>grid squares worked</span></div></article>
             <article><span className="stat-icon">↗</span><div><strong>{contacts[0]?.callsign || '—'}</strong><span>latest station</span></div></article>
           </section>
 
@@ -222,6 +222,8 @@ export default function App() {
             </section>
           </div>
             </>
+          ) : activeView === 'statistics' ? (
+            <StatsPanel stats={analysis} onInspectGrid={(grid) => { setQuery(grid); setActiveView('logbook'); }} onStartLogging={() => setActiveView('logbook')} />
           ) : activeView === 'interchange' ? (
             <InterchangeWorkbench contacts={contacts} onImport={importContacts} />
           ) : (
