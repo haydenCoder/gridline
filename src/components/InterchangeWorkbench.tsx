@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { QsoInput, QsoRecord } from '../domain/qso';
 import { parseAdif, serializeAdif } from '../domain/adif';
 import './InterchangeWorkbench.css';
+import CabrilloExporter from './CabrilloExporter';
 
 interface ImportPreview {
   total: number;
@@ -22,7 +23,7 @@ export default function InterchangeWorkbench({
   contacts: readonly QsoRecord[];
   onImport: (records: QsoInput[]) => void;
 }) {
-  const [tab, setTab] = useState<'export' | 'import'>('export');
+  const [tab, setTab] = useState<'export' | 'import' | 'cabrillo'>('export');
   const [source, setSource] = useState('');
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [message, setMessage] = useState('');
@@ -30,7 +31,7 @@ export default function InterchangeWorkbench({
   const output = serializeAdif(contacts);
   const existing = useMemo(() => new Set(contacts.map(identity)), [contacts]);
 
-  function changeTab(next: 'export' | 'import') {
+  function changeTab(next: 'export' | 'import' | 'cabrillo') {
     setTab(next);
     setPreview(null);
     setMessage('');
@@ -71,8 +72,10 @@ export default function InterchangeWorkbench({
       <div className="workbench-tabs" role="group" aria-label="Interchange mode">
         <button type="button" className={tab === 'export' ? 'selected' : ''} onClick={() => changeTab('export')}>Export ADIF</button>
         <button type="button" className={tab === 'import' ? 'selected' : ''} onClick={() => changeTab('import')}>Import ADIF</button>
+        <button type="button" className={tab === 'cabrillo' ? 'selected' : ''} onClick={() => changeTab('cabrillo')}>Cabrillo</button>
       </div>
-      <section className="panel workbench-panel">
+      {tab === 'cabrillo' && <CabrilloExporter contacts={contacts} />}
+      {tab !== 'cabrillo' && <section className="panel workbench-panel">
         {tab === 'export' ? (
           <>
             <div className="panel-heading"><div><p className="eyebrow">EXPORT PREFLIGHT</p><h2>ADIF preview</h2></div><span className="live-label"><i />{contacts.length} RECORDS</span></div>
@@ -101,7 +104,7 @@ export default function InterchangeWorkbench({
             </div>
           </>
         )}
-      </section>
+      </section>}
     </section>
   );
 }

@@ -73,4 +73,17 @@ describe('Cabrillo serialization', () => {
         'END-OF-LOG:\n',
     );
   });
+
+  it('maps supported modes to the generic Cabrillo abbreviations', () => {
+    for (const [mode, expected] of Object.entries({ SSB: 'PH', RTTY: 'RY', FT4: 'DG', FT8: 'DG', JS8: 'DG', PSK31: 'PK', CW: 'CW', FM: 'FM' })) {
+      expect(serializeCabrillo([{ ...qso, mode }], { station })).toContain(`QSO: 14074 ${expected} `);
+    }
+  });
+
+  it('normalizes station identity and removes metadata line breaks', () => {
+    const output = serializeCabrillo([], { station: { callsign: ' vr2xlm\nOPS ', grid: 'ol72', club: ' Radio Club\nEXTRA: no ' } });
+    expect(output).toContain('CALLSIGN: VR2XLM OPS');
+    expect(output).toContain('GRID-LOCATOR: OL72');
+    expect(output).toContain('CLUB: Radio Club EXTRA: no');
+  });
 });

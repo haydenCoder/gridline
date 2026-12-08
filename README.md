@@ -12,18 +12,18 @@ The goal is a fast, reliable station workspace for logging contacts, inspecting 
 - Four- and six-character Maidenhead validation, grid-centre coordinates, great-circle distance, and initial bearing
 - Unit and React integration tests, strict TypeScript checking, and a production build
 
-The current UI also includes a live ADIF import/export workbench and an offline SVG contacts map. A generic Cabrillo v3 serializer is implemented. The app also includes configurable home-grid routes and an installable production service worker for offline use.
+The UI includes a live ADIF import/export workbench and an offline SVG contacts map. The **Cabrillo** tab provides a station-profiled Cabrillo 3.0 exporter with persisted station fields, normalized callsigns/grids, mode abbreviations (SSB → PH, RTTY → RY, FT4/FT8/JS8 → DG, PSK31 → PK), and `.cbr` downloads.
+
+Cabrillo support is an intentionally bounded **generic RST + grid / checklog** profile. It neither calculates claimed scores nor invents contest-specific exchanges. Configurable home-grid routes and the production service worker work without network access after first load.
 
 ![Gridline's first tested QSO entry](docs/images/001-first-logger.png)
 
-## Planned milestones
+## Further development
 
-- Keyboard-first QSO entry with callsign, band, mode, UTC, signal-report, and grid validation
-- Durable offline storage, searching, editing, duplicate detection, and station statistics
-- ADIF 3.1.7 import/export and contest-ready Cabrillo export
-- Maidenhead locator conversion, contacts map, distance/bearing calculations, and worked-grid summaries
-- Installable offline PWA and a publicly hosted sample-data demo
-- Automated unit, integration, accessibility, and browser tests
+- Station, band, mode, and worked-grid statistics
+- Additional form-level validation and keyboard/browser accessibility checks
+- More complete Cabrillo exchange support, explicitly labelled by profile
+- Additional interchange format and duplicate-import tests
 
 ## Develop
 

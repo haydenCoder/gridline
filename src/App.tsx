@@ -137,7 +137,7 @@ export default function App() {
           <p className="eyebrow">STATION DESK</p>
           <nav aria-label="Workspace">
             <button type="button" className={`nav-item ${activeView === 'logbook' ? 'active' : ''}`} onClick={() => setActiveView('logbook')}><span>⌁</span>Logbook<small>{contacts.length}</small></button>
-            <button type="button" className={`nav-item ${activeView === 'interchange' ? 'active' : ''}`} onClick={() => setActiveView('interchange')}><span>⇄</span>Import / Export<small>ADIF</small></button>
+            <button type="button" className={`nav-item ${activeView === 'interchange' ? 'active' : ''}`} onClick={() => setActiveView('interchange')}><span>⇄</span>Import / Export<small>FILES</small></button>
             <button type="button" className={`nav-item ${activeView === 'map' ? 'active' : ''}`} onClick={() => setActiveView('map')}><span>◎</span>Grid map<small>SVG</small></button>
           </nav>
           <div className="sidebar-note">
