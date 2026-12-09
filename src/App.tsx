@@ -8,6 +8,7 @@ import ContactsMap from './components/ContactsMap';
 import StatsPanel from './components/StatsPanel';
 import WorkspaceNavigation, { type WorkspaceView } from './components/WorkspaceNavigation';
 import { summarizeQsos } from './domain/stats';
+import { findDuplicateContact, validateQsoInput, type QsoFieldErrors } from './domain/qsoValidation';
 import './styles.css';
 
 const STORAGE_KEY = 'gridline.qsos.v1';
@@ -34,6 +35,10 @@ function legacyContacts(): QsoRecord[] {
   }
 }
 
+function FieldMessage({ id, message }: { id: string; message?: string }) {
+  return message ? <span id={id} className="field-error">{message}</span> : null;
+}
+
 function formatUtc(value: string) {
   return `${value.replace('T', ' ').slice(0, 16)} UTC`;
 }
@@ -49,6 +54,8 @@ export default function App() {
   const [clock, setClock] = useState(() => new Date());
   const migrationReady = useRef(false);
   const [storageError, setStorageError] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<QsoFieldErrors>({});
+  const [pendingDuplicate, setPendingDuplicate] = useState<{ record: QsoRecord; match: QsoRecord } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -89,22 +96,51 @@ export default function App() {
 
   function update(field: keyof ReturnType<typeof blankForm>, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
+    setFieldErrors(current => {
+      const key = field as keyof QsoFieldErrors;
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+    setPendingDuplicate(null);
   }
 
   function logContact(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const record = createQsoRecord({
+    const candidate: QsoInput = {
       ...form,
+      timestamp: form.timestamp,
       frequencyMHz: Number(form.frequencyMHz),
-    }, editingId ?? globalThis.crypto.randomUUID());
+    };
+    const issues = validateQsoInput(candidate);
+    if (Object.keys(issues).length > 0) {
+      setFieldErrors(issues);
+      setPendingDuplicate(null);
+      return;
+    }
+    const record = createQsoRecord({ ...candidate, timestamp: new Date(candidate.timestamp).toISOString() }, editingId ?? globalThis.crypto.randomUUID());
+    const duplicate = findDuplicateContact(contacts, record, editingId ?? undefined);
+    if (duplicate) {
+      setPendingDuplicate({ record, match: duplicate });
+      return;
+    }
+    commitContact(record);
+  }
+
+  function commitContact(record: QsoRecord) {
     setContacts(current => editingId
       ? current.map(contact => contact.id === editingId ? record : contact)
       : [record, ...current]);
     setEditingId(null);
+    setFieldErrors({});
+    setPendingDuplicate(null);
     setForm((current) => ({ ...blankForm(), frequencyMHz: current.frequencyMHz, mode: current.mode }));
   }
 
   function startEditing(contact: QsoRecord) {
+    setPendingDuplicate(null);
+    setFieldErrors({});
     setEditingId(contact.id);
     setForm({ ...contact, frequencyMHz: String(contact.frequencyMHz) });
   }
@@ -166,19 +202,21 @@ export default function App() {
           <div className="log-layout">
             <section className="panel entry-panel" aria-labelledby="new-contact-title">
               <div className="panel-heading"><div><p className="eyebrow">NEW TRANSMISSION RECORD</p><h2 id="new-contact-title">Log a contact</h2></div><span className="key-hint">Q</span></div>
-              <form onSubmit={logContact}>
-                <label>Callsign<input aria-label="Callsign" required autoComplete="off" placeholder="VR2XLM" value={form.callsign} onChange={(event) => update('callsign', event.target.value)} /></label>
+              <form onSubmit={logContact} noValidate>
+                <label>Callsign<input aria-label="Callsign" required aria-invalid={!!fieldErrors.callsign} aria-errormessage={fieldErrors.callsign ? 'callsign-error' : undefined} autoComplete="off" placeholder="VR2XLM" value={form.callsign} onChange={(event) => update('callsign', event.target.value)} /><FieldMessage id="callsign-error" message={fieldErrors.callsign} /></label>
                 <div className="field-row">
-                  <label>Frequency (MHz)<input aria-label="Frequency (MHz)" required type="number" min="0.000001" step="0.000001" value={form.frequencyMHz} onChange={(event) => update('frequencyMHz', event.target.value)} /></label>
+                  <label>Frequency (MHz)<input aria-label="Frequency (MHz)" required aria-invalid={!!fieldErrors.frequencyMHz} aria-errormessage={fieldErrors.frequencyMHz ? 'frequency-error' : undefined} type="number" min="0.000001" step="0.000001" value={form.frequencyMHz} onChange={(event) => update('frequencyMHz', event.target.value)} /><FieldMessage id="frequency-error" message={fieldErrors.frequencyMHz} /></label>
                   <label>Mode<select aria-label="Mode" value={form.mode} onChange={(event) => update('mode', event.target.value)}>{modes.map((mode) => <option key={mode}>{mode}</option>)}</select></label>
                 </div>
-                <label>UTC timestamp<input aria-label="UTC timestamp" required spellCheck={false} value={form.timestamp} onChange={(event) => update('timestamp', event.target.value)} /></label>
-                <label>Grid square <span className="optional">OPTIONAL</span><input aria-label="Grid square" autoComplete="off" placeholder="JO62" value={form.grid} onChange={(event) => update('grid', event.target.value)} /></label>
+                <label>UTC timestamp<input aria-label="UTC timestamp" required aria-invalid={!!fieldErrors.timestamp} aria-errormessage={fieldErrors.timestamp ? 'timestamp-error' : undefined} spellCheck={false} value={form.timestamp} onChange={(event) => update('timestamp', event.target.value)} /><FieldMessage id="timestamp-error" message={fieldErrors.timestamp} /></label>
+                <label>Grid square <span className="optional">OPTIONAL</span><input aria-label="Grid square" aria-invalid={!!fieldErrors.grid} aria-errormessage={fieldErrors.grid ? 'grid-error' : undefined} autoComplete="off" placeholder="JO62" value={form.grid} onChange={(event) => update('grid', event.target.value)} /><FieldMessage id="grid-error" message={fieldErrors.grid} /></label>
                 <div className="field-row">
                   <label>RST sent<input aria-label="RST sent" value={form.rstSent} onChange={(event) => update('rstSent', event.target.value)} /></label>
                   <label>RST received<input aria-label="RST received" value={form.rstReceived} onChange={(event) => update('rstReceived', event.target.value)} /></label>
                 </div>
-                <div className="entry-actions"><button className="primary-button" type="submit"><span>＋</span>{editingId ? 'Save contact' : 'Log contact'}</button>{editingId && <button className="secondary-button" type="button" onClick={() => { setEditingId(null); setForm(blankForm()); }}>Cancel</button>}</div>
+                {Object.values(fieldErrors).some(Boolean) && <p className="entry-error-summary" role="alert">Contact not logged. Check the highlighted fields and try again.</p>}
+                {pendingDuplicate && <div className="duplicate-warning" role="status"><strong>Possible duplicate contact</strong><p>{pendingDuplicate.record.callsign} at {formatUtc(pendingDuplicate.record.timestamp)} has the same time, frequency and mode as an existing contact. Nothing new was saved.</p><div className="duplicate-actions"><button type="button" className="primary-button" onClick={() => commitContact(pendingDuplicate.record)}>Log duplicate</button><button type="button" className="secondary-button" onClick={() => setPendingDuplicate(null)}>Keep existing</button></div></div>}
+                <div className="entry-actions"><button className="primary-button" type="submit"><span>＋</span>{editingId ? 'Save contact' : 'Log contact'}</button>{editingId && <button className="secondary-button" type="button" onClick={() => { setEditingId(null); setPendingDuplicate(null); setFieldErrors({}); setForm(blankForm()); }}>Cancel</button>}</div>
               </form>
             </section>
 

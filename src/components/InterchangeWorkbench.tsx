@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { QsoInput, QsoRecord } from '../domain/qso';
 import { parseAdif, serializeAdif } from '../domain/adif';
+import { qsoIdentity } from '../domain/qsoValidation';
 import './InterchangeWorkbench.css';
 import CabrilloExporter from './CabrilloExporter';
 
@@ -8,12 +9,6 @@ interface ImportPreview {
   total: number;
   newRecords: QsoInput[];
   duplicates: number;
-}
-
-function identity(qso: QsoInput) {
-  const time = new Date(qso.timestamp);
-  const timestamp = Number.isNaN(time.getTime()) ? qso.timestamp : time.toISOString();
-  return [qso.callsign.toUpperCase(), timestamp, qso.frequencyMHz, qso.mode.toUpperCase()].join('|');
 }
 
 export default function InterchangeWorkbench({
@@ -29,7 +24,7 @@ export default function InterchangeWorkbench({
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const output = serializeAdif(contacts);
-  const existing = useMemo(() => new Set(contacts.map(identity)), [contacts]);
+  const existing = useMemo(() => new Set(contacts.map(qsoIdentity)), [contacts]);
 
   function changeTab(next: 'export' | 'import' | 'cabrillo') {
     setTab(next);
@@ -41,7 +36,13 @@ export default function InterchangeWorkbench({
   function previewImport() {
     try {
       const parsed = parseAdif(source);
-      const newRecords = parsed.filter((qso) => !existing.has(identity(qso)));
+      const seen = new Set(existing);
+      const newRecords = parsed.filter(qso => {
+        const identity = qsoIdentity(qso);
+        if (seen.has(identity)) return false;
+        seen.add(identity);
+        return true;
+      });
       setPreview({ total: parsed.length, newRecords, duplicates: parsed.length - newRecords.length });
       setError('');
       setMessage('');

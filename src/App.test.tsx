@@ -98,6 +98,43 @@ describe('Gridline logbook', () => {
     expect(screen.getByText('1 contact', { exact: false })).toBeInTheDocument();
   });
 
+  it('rejects an invalid grid without creating a contact and allows correction', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'VR2XLM' } });
+    fireEvent.change(screen.getByLabelText(/grid square/i), { target: { value: 'NOT_A_GRID' } });
+    fireEvent.click(screen.getByRole('button', { name: /log contact/i }));
+    expect(screen.getByText(/Maidenhead locator/i)).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /VR2XLM/i })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/grid square/i), { target: { value: 'JO62AA' } });
+    fireEvent.click(screen.getByRole('button', { name: /log contact/i }));
+    expect(screen.getByRole('row', { name: /VR2XLM/i })).toBeInTheDocument();
+  });
+
+  it('surfaces timestamp and frequency errors without crashing the form', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'VR2XLM' } });
+    fireEvent.change(screen.getByLabelText(/utc timestamp/i), { target: { value: 'not-a-time' } });
+    fireEvent.change(screen.getByLabelText(/frequency/i), { target: { value: '0' } });
+    fireEvent.click(screen.getByRole('button', { name: /log contact/i }));
+    expect(screen.getByText(/valid timestamp/i)).toBeInTheDocument();
+    expect(screen.getByText(/frequency must be a positive number/i)).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /VR2XLM/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Log a contact' })).toBeInTheDocument();
+  });
+
+  it('keeps a possible duplicate out until the operator explicitly confirms it', () => {
+    render(<App />);
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'K1ABC' } });
+      fireEvent.change(screen.getByLabelText(/utc timestamp/i), { target: { value: '2026-12-08T14:30:12.000Z' } });
+      fireEvent.click(screen.getByRole('button', { name: /log contact/i }));
+    }
+    expect(screen.getByText('Possible duplicate contact')).toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Log duplicate' }));
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+  });
+
   it('shows accurate statistics and narrows the log to a selected grid field', () => {
     render(<App />);
     for (const [callsign, grid] of [['K1ABC', 'JO62AA'], ['K2DEF', 'JO62BO']]) {
