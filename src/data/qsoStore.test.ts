@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteQso, loadMigratedQsos, putQsos } from './qsoStore';
 import type { QsoRecord } from '../domain/qso';
 
@@ -16,6 +16,15 @@ describe('IndexedDB migration and persistence', () => {
     await loadMigratedQsos();
 
     expect((await loadMigratedQsos()).map(q => [q.id, q.callsign])).toEqual([['qso-1', 'NEWER'], ['qso-2', 'LEGACY2']]);
+  });
+
+  it('rejects migration when the completion callback cannot access localStorage', async () => {
+    const denied = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => { throw new Error('Storage denied'); });
+    try {
+      await expect(loadMigratedQsos()).rejects.toThrow('Storage denied');
+    } finally {
+      denied.mockRestore();
+    }
   });
 
   it('persists edits and deletions by record id', async () => {

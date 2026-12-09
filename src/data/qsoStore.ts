@@ -57,9 +57,14 @@ export function loadMigratedQsos(): Promise<QsoRecord[]> {
       legacyRecords().forEach(record => { if (!ids.has(record.id)) store.add(record); });
     };
     transaction.oncomplete = () => {
-      localStorage.setItem(MIGRATION_KEY, 'true');
-      db.close();
-      resolve(readFromDb());
+      try {
+        localStorage.setItem(MIGRATION_KEY, 'true');
+        db.close();
+        resolve(readFromDb());
+      } catch (error) {
+        db.close();
+        reject(error);
+      }
     };
     transaction.onerror = transaction.onabort = () => { db.close(); reject(transaction.error); };
   })).then(records => records);

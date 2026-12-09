@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { createQsoRecord } from './domain/qso';
 import type { QsoInput, QsoRecord } from './domain/qso';
 import InterchangeWorkbench from './components/InterchangeWorkbench';
@@ -53,6 +54,8 @@ export default function App() {
   const [homeLocator, setHomeLocator] = useState('');
   const [clock, setClock] = useState(() => new Date());
   const migrationReady = useRef(false);
+  const callsignInput = useRef<HTMLInputElement>(null);
+  const entrySubmit = useRef<HTMLButtonElement>(null);
   const [storageError, setStorageError] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<QsoFieldErrors>({});
   const [pendingDuplicate, setPendingDuplicate] = useState<{ record: QsoRecord; match: QsoRecord } | null>(null);
@@ -84,6 +87,34 @@ export default function App() {
     const timer = window.setInterval(() => setClock(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        if (pendingDuplicate) { setPendingDuplicate(null); return; }
+        if (editingId) {
+          setEditingId(null);
+          setPendingDuplicate(null);
+          setFieldErrors({});
+          setForm(blankForm());
+        }
+        return;
+      }
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && activeView === 'logbook') {
+        event.preventDefault();
+        entrySubmit.current?.click();
+        return;
+      }
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName ?? '') || target?.isContentEditable) return;
+      if (event.key.toLowerCase() !== 'q' || event.ctrlKey || event.metaKey || event.altKey) return;
+      event.preventDefault();
+      flushSync(() => setActiveView('logbook'));
+      callsignInput.current?.focus();
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [activeView, editingId, pendingDuplicate]);
 
   const analysis = useMemo(() => summarizeQsos(contacts), [contacts]);
   const visibleContacts = useMemo(() => {
@@ -201,9 +232,9 @@ export default function App() {
 
           <div className="log-layout">
             <section className="panel entry-panel" aria-labelledby="new-contact-title">
-              <div className="panel-heading"><div><p className="eyebrow">NEW TRANSMISSION RECORD</p><h2 id="new-contact-title">Log a contact</h2></div><span className="key-hint">Q</span></div>
+              <div className="panel-heading"><div><p className="eyebrow">NEW TRANSMISSION RECORD</p><h2 id="new-contact-title">Log a contact</h2></div><span className="key-hint" title="Q focuses callsign · Ctrl/Command + Enter submits · Escape dismisses duplicate confirmation or editing">Q</span></div>
               <form onSubmit={logContact} noValidate>
-                <label>Callsign<input aria-label="Callsign" required aria-invalid={!!fieldErrors.callsign} aria-errormessage={fieldErrors.callsign ? 'callsign-error' : undefined} autoComplete="off" placeholder="VR2XLM" value={form.callsign} onChange={(event) => update('callsign', event.target.value)} /><FieldMessage id="callsign-error" message={fieldErrors.callsign} /></label>
+                <label>Callsign<input ref={callsignInput} aria-label="Callsign" required aria-invalid={!!fieldErrors.callsign} aria-errormessage={fieldErrors.callsign ? 'callsign-error' : undefined} autoComplete="off" placeholder="VR2XLM" value={form.callsign} onChange={(event) => update('callsign', event.target.value)} /><FieldMessage id="callsign-error" message={fieldErrors.callsign} /></label>
                 <div className="field-row">
                   <label>Frequency (MHz)<input aria-label="Frequency (MHz)" required aria-invalid={!!fieldErrors.frequencyMHz} aria-errormessage={fieldErrors.frequencyMHz ? 'frequency-error' : undefined} type="number" min="0.000001" step="0.000001" value={form.frequencyMHz} onChange={(event) => update('frequencyMHz', event.target.value)} /><FieldMessage id="frequency-error" message={fieldErrors.frequencyMHz} /></label>
                   <label>Mode<select aria-label="Mode" value={form.mode} onChange={(event) => update('mode', event.target.value)}>{modes.map((mode) => <option key={mode}>{mode}</option>)}</select></label>
@@ -216,7 +247,8 @@ export default function App() {
                 </div>
                 {Object.values(fieldErrors).some(Boolean) && <p className="entry-error-summary" role="alert">Contact not logged. Check the highlighted fields and try again.</p>}
                 {pendingDuplicate && <div className="duplicate-warning" role="status"><strong>Possible duplicate contact</strong><p>{pendingDuplicate.record.callsign} at {formatUtc(pendingDuplicate.record.timestamp)} has the same time, frequency and mode as an existing contact. Nothing new was saved.</p><div className="duplicate-actions"><button type="button" className="primary-button" onClick={() => commitContact(pendingDuplicate.record)}>Log duplicate</button><button type="button" className="secondary-button" onClick={() => setPendingDuplicate(null)}>Keep existing</button></div></div>}
-                <div className="entry-actions"><button className="primary-button" type="submit"><span>＋</span>{editingId ? 'Save contact' : 'Log contact'}</button>{editingId && <button className="secondary-button" type="button" onClick={() => { setEditingId(null); setPendingDuplicate(null); setFieldErrors({}); setForm(blankForm()); }}>Cancel</button>}</div>
+                <div className="entry-actions"><button ref={entrySubmit} className="primary-button" type="submit"><span>＋</span>{editingId ? 'Save contact' : 'Log contact'}</button>{editingId && <button className="secondary-button" type="button" onClick={() => { setEditingId(null); setPendingDuplicate(null); setFieldErrors({}); setForm(blankForm()); }}>Cancel</button>}</div>
+                <p className="keyboard-guide"><kbd>Q</kbd> Callsign<span> · </span><kbd>Ctrl/⌘ Enter</kbd> Save<span> · </span><kbd>Esc</kbd> Cancel</p>
               </form>
             </section>
 

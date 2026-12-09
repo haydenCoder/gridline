@@ -135,6 +135,56 @@ describe('Gridline logbook', () => {
     expect(screen.getAllByRole('row')).toHaveLength(3);
   });
 
+  it('focuses QSO entry with the Q shortcut from another view', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /statistics/i }));
+    fireEvent.keyDown(document, { key: 'q' });
+    expect(screen.getByRole('heading', { name: 'Log a contact' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Callsign')).toHaveFocus();
+  });
+
+  it('does not steal keyboard shortcuts from text entry', () => {
+    render(<App />);
+    const search = screen.getByLabelText('Search contacts');
+    search.focus();
+    fireEvent.keyDown(search, { key: 'q', target: { value: 'search q' } });
+    expect(search).toHaveFocus();
+  });
+
+  it('submits a valid contact with Ctrl+Enter from its frequency field', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'VR2XLM' } });
+    fireEvent.keyDown(screen.getByLabelText(/frequency/i), { key: 'Enter', ctrlKey: true });
+    expect(screen.getByRole('row', { name: /VR2XLM/i })).toBeInTheDocument();
+    expect(screen.getByText('1 contact', { exact: false })).toBeInTheDocument();
+  });
+
+  it('dismisses duplicate confirmation or editing with Escape without altering a stored QSO', () => {
+    render(<App />);
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'VR2XLM' } });
+      fireEvent.change(screen.getByLabelText(/utc timestamp/i), { target: { value: '2026-12-08T14:30:12.000Z' } });
+      fireEvent.click(screen.getByRole('button', { name: /log contact/i }));
+    }
+    expect(screen.getByText('Possible duplicate contact')).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByText('Possible duplicate contact')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit VR2XLM' }));
+    fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'UNSAVED1' } });
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('row', { name: /UNSAVED1/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /VR2XLM/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+  });
+
+  it('shows the available QSO keyboard shortcuts next to the form', () => {
+    render(<App />);
+    expect(screen.getByText('Ctrl/⌘ Enter')).toBeInTheDocument();
+    expect(screen.getByText('Esc')).toBeInTheDocument();
+  });
+
   it('shows accurate statistics and narrows the log to a selected grid field', () => {
     render(<App />);
     for (const [callsign, grid] of [['K1ABC', 'JO62AA'], ['K2DEF', 'JO62BO']]) {

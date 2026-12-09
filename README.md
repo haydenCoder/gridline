@@ -6,6 +6,8 @@ The goal is a fast, reliable station workspace for logging contacts, inspecting 
 
 ## Current vertical slice
 
+- Working Q/callsign focus, Ctrl/Command+Enter submit, Escape duplicate/edit cancellation, and visible keyboard hints
+- Automated axe semantic/ARIA checks over the logbook, statistics, interchange, and grid-map views. The jsdom scan excludes painted color-contrast checks; this is not a full WCAG audit
 - Field-level callsign/grid/timestamp/frequency errors and explicit confirmation for possible duplicate QSOs. Callsign checking is a basic offline format check, not a registry lookup
 - Keyboard-accessible QSO entry with callsign, frequency, UTC timestamp, mode, signal reports, and optional Maidenhead grid
 - Local contact table, live UTC clock, summary counters, editable/deletable records, and reload persistence in `localStorage` mirrored to IndexedDB with duplicate-safe migration

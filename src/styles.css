@@ -105,6 +105,9 @@ td .callsign { color: var(--accent); font-size: 13px; letter-spacing: .6px; }
 .row-actions { display: flex; gap: 6px; }
 .row-actions button, .entry-actions .secondary-button { padding: 4px 7px; border: 1px solid #4a5b4f; border-radius: 5px; background: transparent; color: #bcc9bc; font: 9px ui-monospace, monospace; cursor: pointer; }
 .row-actions .danger-button, .entry-actions .secondary-button { border-color: #685047; color: #dfaaa0; }
+.keyboard-guide { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: -3px 0 0; color: var(--muted); font: 10px var(--mono); }
+.keyboard-guide span { margin: 0 2px; }
+kbd { padding: 2px 5px; border: 1px solid #465c44; border-bottom-width: 2px; border-radius: 4px; background: #1d2a20; color: #c0d0b5; font: 9px var(--mono); }
 .entry-actions { display: grid; grid-template-columns: 1fr auto; gap: 9px; }
 .entry-actions:has(.secondary-button) .primary-button { width: 100%; }
 .log-footer { display: flex; justify-content: space-between; padding: 13px 17px; color: #9aaca0; font: 500 9px ui-monospace, monospace; letter-spacing: .5px; }
