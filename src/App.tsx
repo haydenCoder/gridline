@@ -109,6 +109,7 @@ export default function App() {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName ?? '') || target?.isContentEditable) return;
       if (event.key.toLowerCase() !== 'q' || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
+      if (activeView !== 'logbook') setQuery('');
       flushSync(() => setActiveView('logbook'));
       callsignInput.current?.focus();
     }

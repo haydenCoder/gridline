@@ -143,6 +143,15 @@ describe('Gridline logbook', () => {
     expect(screen.getByLabelText('Callsign')).toHaveFocus();
   });
 
+  it('clears an old log filter when Q enters from another workspace', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Search contacts'), { target: { value: 'NOT-A-STATION' } });
+    fireEvent.click(screen.getByRole('button', { name: /statistics/i }));
+    fireEvent.keyDown(document, { key: 'q' });
+    expect(screen.getByLabelText('Search contacts')).toHaveValue('');
+    expect(screen.getByLabelText('Callsign')).toHaveFocus();
+  });
+
   it('does not steal keyboard shortcuts from text entry', () => {
     render(<App />);
     const search = screen.getByLabelText('Search contacts');
