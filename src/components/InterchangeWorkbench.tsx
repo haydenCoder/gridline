@@ -6,6 +6,7 @@ import { qsoIdentity } from '../domain/qsoValidation';
 import { readAdifTextFile } from '../data/fileReader';
 import './InterchangeWorkbench.css';
 import CabrilloExporter from './CabrilloExporter';
+import BackupWorkbench from './BackupWorkbench';
 
 interface ImportPreview {
   total: number;
@@ -16,11 +17,13 @@ interface ImportPreview {
 export default function InterchangeWorkbench({
   contacts,
   onImport,
+  onBackupRestore,
 }: {
   contacts: readonly QsoRecord[];
   onImport: (records: QsoInput[]) => void;
+  onBackupRestore: (records: QsoRecord[]) => void;
 }) {
-  const [tab, setTab] = useState<'export' | 'import' | 'cabrillo'>('export');
+  const [tab, setTab] = useState<'export' | 'import' | 'cabrillo' | 'backup'>('export');
   const [source, setSource] = useState('');
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [message, setMessage] = useState('');
@@ -38,7 +41,7 @@ export default function InterchangeWorkbench({
   const output = serializeAdif(contacts);
   const existing = useMemo(() => new Set(contacts.map(qsoIdentity)), [contacts]);
 
-  function changeTab(next: 'export' | 'import' | 'cabrillo') {
+  function changeTab(next: 'export' | 'import' | 'cabrillo' | 'backup') {
     fileLoadVersion.current += 1;
     setFileLoading(false);
     setTab(next);
@@ -131,18 +134,20 @@ export default function InterchangeWorkbench({
     <section className="interchange-page" aria-labelledby="interchange-title">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">INTERCHANGE / {tab === 'cabrillo' ? 'CABRILLO 3.0' : 'ADIF 3.1.8'}</p>
+          <p className="eyebrow">INTERCHANGE / {tab === 'cabrillo' ? 'CABRILLO 3.0' : tab === 'backup' ? 'BACKUP V1' : 'ADIF 3.1.8'}</p>
           <h1 id="interchange-title">Move your log.<br /><em>Keep every field.</em></h1>
         </div>
-        <div className="station-chip"><span>FORMAT</span><strong>{tab === 'cabrillo' ? 'CBR / UTF-8' : 'ADI / UTF-8'}</strong><small>Local, standards-aware export</small></div>
+        <div className="station-chip"><span>FORMAT</span><strong>{tab === 'cabrillo' ? 'CBR / UTF-8' : tab === 'backup' ? 'BKP / UTF-8' : 'ADI / UTF-8'}</strong><small>Local, standards-aware export</small></div>
       </div>
       <div className="workbench-tabs" role="group" aria-label="Interchange mode">
         <button type="button" className={tab === 'export' ? 'selected' : ''} onClick={() => changeTab('export')}>Export ADIF</button>
         <button type="button" className={tab === 'import' ? 'selected' : ''} onClick={() => changeTab('import')}>Import ADIF</button>
+        <button type="button" className={tab === 'backup' ? 'selected' : ''} onClick={() => changeTab('backup')}>Backup / Restore</button>
         <button type="button" className={tab === 'cabrillo' ? 'selected' : ''} onClick={() => changeTab('cabrillo')}>Cabrillo</button>
       </div>
       {tab === 'cabrillo' && <CabrilloExporter contacts={contacts} />}
-      {tab !== 'cabrillo' && <section className="panel workbench-panel">
+      {tab === 'backup' && <BackupWorkbench contacts={contacts} onRestore={onBackupRestore} />}
+      {tab !== 'cabrillo' && tab !== 'backup' && <section className="panel workbench-panel">
         {tab === 'export' ? (
           <>
             <div className="panel-heading"><div><p className="eyebrow">EXPORT PREFLIGHT</p><h2>ADIF preview</h2></div><span className="live-label"><i />{contacts.length === 1 ? '1 RECORD' : `${contacts.length} RECORDS`}</span></div>

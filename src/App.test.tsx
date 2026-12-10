@@ -227,6 +227,29 @@ describe('Gridline logbook', () => {
     expect(screen.getByRole('heading', { name: 'Cabrillo v3 export' })).toBeInTheDocument();
   });
 
+  it('merges a backup through the application without replacing the stored ID', async () => {
+    const json = JSON.stringify({
+      kind: 'gridline-backup', version: 1, exportedAt: '2026-12-10T12:00:00.000Z',
+      qsos: [{ id: 'preserved-internal-id', callsign: 'K2RESTORE', timestamp: '2026-12-08T14:30:00.123Z',
+        frequencyMHz: 14.074, mode: 'FT8', grid: 'io83', rstSent: '-05', rstReceived: '-10',
+        extraFields: [{ name: 'X_NOTE', value: 'Test fixture', type: 'S' }] }],
+    });
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /import \/ export/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Backup / Restore' }));
+    fireEvent.change(screen.getByLabelText('Backup file input'), { target: { files: [new File([json], 'preserve-id.json')] } });
+    await screen.findByText('preserve-id.json');
+    fireEvent.click(screen.getByRole('button', { name: 'Preview restore' }));
+    expect(screen.getByText('1 new contact')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Restore 1 contact' }));
+    fireEvent.click(screen.getByRole('button', { name: /logbook/i }));
+    expect(screen.getByRole('row', { name: /K2RESTORE/i })).toBeInTheDocument();
+    const stored = JSON.parse(localStorage.getItem('gridline.qsos.v1') ?? '[]') as { id: string; timestamp: string }[];
+    expect(stored).toHaveLength(1);
+    expect(stored[0].id).toBe('preserved-internal-id');
+    expect(stored[0].timestamp).toBe('2026-12-08T14:30:00.123Z');
+  });
+
   it('requires confirmation before deleting a contact', () => {
     render(<App />);
     fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: 'VR2XLM' } });

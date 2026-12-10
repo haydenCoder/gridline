@@ -187,6 +187,14 @@ export default function App() {
     setContacts((current) => [...imported, ...current]);
   }
 
+  function restoreBackup(records: QsoRecord[]) {
+    setContacts(current => {
+      const merged = new Map(current.map(contact => [contact.id, contact]));
+      records.forEach(record => { if (!merged.has(record.id)) merged.set(record.id, record); });
+      return [...merged.values()].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+    });
+  }
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -295,7 +303,7 @@ export default function App() {
           ) : activeView === 'statistics' ? (
             <StatsPanel stats={analysis} onInspectGrid={(grid) => { setQuery(grid); setActiveView('logbook'); }} onStartLogging={() => setActiveView('logbook')} />
           ) : activeView === 'interchange' ? (
-            <InterchangeWorkbench contacts={contacts} onImport={importContacts} />
+            <InterchangeWorkbench contacts={contacts} onImport={importContacts} onBackupRestore={restoreBackup} />
           ) : (
             <section className="map-page" aria-labelledby="map-title">
               <div className="page-heading"><div><p className="eyebrow">GEOGRAPHY / MAIDENHEAD</p><h1 id="map-title">Your signal.<br /><em>Across the grid.</em></h1></div></div>

@@ -12,7 +12,7 @@ const contact: QsoRecord = {
 describe('ADIF import duplicate safety', () => {
   it('removes identical records inside one pasted batch before committing', () => {
     const onImport = vi.fn();
-    render(<InterchangeWorkbench contacts={[]} onImport={onImport} />);
+    render(<InterchangeWorkbench contacts={[]} onImport={onImport} onBackupRestore={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Import ADIF' }));
     fireEvent.change(screen.getByLabelText('ADIF import input'), { target: { value: serializeAdif([contact, contact]) } });
     fireEvent.click(screen.getByRole('button', { name: 'Preview import' }));
@@ -28,7 +28,7 @@ describe('Local ADIF file selection', () => {
   beforeEach(() => { localStorage.clear(); });
 
   it('rejects an unsupported extension before previewing its contents', async () => {
-    render(<InterchangeWorkbench contacts={[]} onImport={vi.fn()} />);
+    render(<InterchangeWorkbench contacts={[]} onImport={vi.fn()} onBackupRestore={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Import ADIF' }));
     const file = new File(['not ADIF data'], 'notes.txt', { type: 'text/plain' });
     fireEvent.change(screen.getByLabelText('ADIF file input'), { target: { files: [file] } });
@@ -37,7 +37,7 @@ describe('Local ADIF file selection', () => {
   });
 
   it('rejects files larger than 2 MiB before reading them into the page', async () => {
-    render(<InterchangeWorkbench contacts={[]} onImport={vi.fn()} />);
+    render(<InterchangeWorkbench contacts={[]} onImport={vi.fn()} onBackupRestore={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Import ADIF' }));
     const file = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'oversized.adi');
     expect(file.size).toBeGreaterThan(2 * 1024 * 1024);
@@ -48,7 +48,7 @@ describe('Local ADIF file selection', () => {
 
   it('clears an unsubmitted file payload without changing the contact log', async () => {
     const onImport = vi.fn();
-    render(<InterchangeWorkbench contacts={[]} onImport={onImport} />);
+    render(<InterchangeWorkbench contacts={[]} onImport={onImport} onBackupRestore={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Import ADIF' }));
     fireEvent.change(screen.getByLabelText('ADIF file input'), { target: { files: [new File([serializeAdif([contact])], 'portable.ADIF')] } });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Preview import' })).toBeEnabled());
@@ -64,7 +64,7 @@ describe('Local ADIF file selection', () => {
     const onImport = vi.fn();
     const payload = serializeAdif([contact]);
     const file = new File([payload], 'portable.ADIF', { type: 'text/plain' });
-    render(<InterchangeWorkbench contacts={[]} onImport={onImport} />);
+    render(<InterchangeWorkbench contacts={[]} onImport={onImport} onBackupRestore={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Import ADIF' }));
     fireEvent.change(screen.getByLabelText('ADIF file input'), { target: { files: [file] } });
 

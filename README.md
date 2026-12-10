@@ -14,10 +14,13 @@ The goal is a fast, reliable station workspace for logging contacts, inspecting 
 - Band/mode statistics, unique station totals, four-character worked-grid aggregation, and one-click inspection of matching contacts
 - Native `.adi` / `.adif` selection (up to 2 MiB), local UTF-8 reading, and clear extension/size/read errors without uploading the selected file
 - ADIF 3.1.8 ADI serialization/parsing for multiple QSOs, including preservation of unfamiliar fields and declared types, with duplicate filtering against both the existing log and the pasted import batch
+- Versioned Gridline JSON backups that preserve QSO record IDs, UTC milliseconds and ADIF extension data, plus validated merge preview and non-destructive restoration
 - Four- and six-character Maidenhead validation, grid-centre coordinates, great-circle distance, and initial bearing
 - Compact mobile navigation, responsive statistics, unit and React integration tests, strict TypeScript checking, and a production build
 
 The UI includes a live ADIF import/export workbench and an offline SVG contacts map. The **Cabrillo** tab provides a station-profiled Cabrillo 3.0 exporter with persisted station fields, normalized callsigns/grids, mode abbreviations (SSB → PH, RTTY → RY, FT4/FT8/JS8 → DG, PSK31 → PK), and `.cbr` downloads.
+
+The **Backup / Restore** tab saves contact records, not station or application preferences. Its versioned JSON format is Gridline-specific, not a replacement for ADIF/Cabrillo interchange. Restore skips existing IDs and matching QSOs rather than overwriting the current log; duplicate records within a backup are also skipped. Files are read locally at up to 2 MiB, with every record validated before preview.
 
 Cabrillo support is an intentionally bounded **generic RST + grid / checklog** profile. It neither calculates claimed scores nor invents contest-specific exchanges. Configurable home-grid routes and the production service worker work without network access after first load.
 
