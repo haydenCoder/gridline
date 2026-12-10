@@ -62,5 +62,6 @@ describe('Local ADIF file selection', () => {
     expect(onImport).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Import 1 contact' }));
     expect(onImport).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('portable.ADIF')).not.toBeInTheDocument();
   });
 });
