@@ -19,10 +19,10 @@ describe('Automated semantic and ARIA accessibility', () => {
     }))).toEqual([]);
   });
 
-  it('checks the statistics, export, map and editing views too', async () => {
+  it('checks the statistics, export, map, CW and editing views too', async () => {
     render(<App />);
     const violations = [];
-    for (const view of ['statistics', 'interchange', 'map']) {
+    for (const view of ['statistics', 'interchange', 'map', 'cw']) {
       fireEvent.click(document.querySelector(`button[data-view="${view}"]`)!);
       const results = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false } } });
       violations.push(...results.violations.map(item => `${view}: ${item.id}: ${item.nodes.map(node => node.target).join(', ')}`));

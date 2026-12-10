@@ -1,0 +1,27 @@
+.cw-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.cw-controls, .cw-preview { padding: 22px; min-width: 0; }
+.cw-controls form > label, .cw-preview label { display: grid; gap: 9px; }
+.cw-text-input { box-sizing: border-box; resize: vertical; width: 100%; min-height: 104px; padding: 13px; border: 1px solid var(--border); border-radius: 8px; background: #0c1712; color: var(--accent); font: 18px/1.6 var(--mono); text-transform: uppercase; }
+.cw-text-input:focus { border-color: #6b8159; outline: 2px solid #7c985233; outline-offset: 2px; }
+.cw-help, .cw-timing-note { color: var(--muted); font: 11px/1.8 var(--sans); }
+.cw-number-fields { margin-top: 16px; }
+.cw-number-fields label { gap: 10px; }
+.cw-number-fields input { min-width: 0; font-size: 17px; }
+.cw-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.cw-playback-status { margin: 18px 0 0; color: #bbceb5; font: 12px var(--mono); }
+.cw-errors { margin-top: 12px; color: #e7ae99; font: 12px/1.6 var(--sans); }
+.cw-errors p { margin: 5px 0; }
+.cw-duration { color: var(--accent); font: 600 18px var(--mono); }
+.cw-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 20px 0; }
+.cw-metrics > div { min-width: 0; padding: 12px 10px; background: #142019; border-radius: 8px; }
+.cw-metrics span, .cw-metrics small { display: block; overflow-wrap: anywhere; color: var(--muted); font: 9px/1.7 var(--mono); }
+.cw-metrics strong { display: block; color: var(--text); font: 18px/1.8 var(--sans); overflow-wrap: anywhere; }
+.cw-symbol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 9px; padding: 0; list-style: none; }
+.cw-symbol { min-width: 0; padding: 13px 11px; text-align: center; border: 1px solid #344739; border-radius: 8px; background: #111e16; }
+.cw-symbol strong { display: block; margin-bottom: 6px; color: var(--text); font: 600 18px Georgia, serif; }
+.cw-symbol code { color: var(--accent); font: 12px var(--mono); letter-spacing: 1px; }
+.cw-progress { height: 6px; margin: 22px 0 16px; overflow: hidden; border-radius: 8px; background: #26372b; }
+.cw-progress span { display: block; height: 100%; background: var(--accent); transition: width 80ms linear; }
+.cw-empty { color: var(--muted); font: 14px/1.7 var(--sans); }
+@media (max-width: 1000px) { .cw-layout { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .cw-controls, .cw-preview { padding: 15px; } .cw-symbol-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); } }

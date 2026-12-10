@@ -1,11 +1,13 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockAudioContext } from './test/audioContextMock';
 import App from './App';
 
 describe('Gridline logbook', () => {
   beforeEach(() => {
     localStorage.clear();
   });
+  afterEach(() => vi.unstubAllGlobals());
 
   it('logs an operator-entered QSO into the contact table', () => {
     render(<App />);
@@ -248,6 +250,22 @@ describe('Gridline logbook', () => {
     expect(stored).toHaveLength(1);
     expect(stored[0].id).toBe('preserved-internal-id');
     expect(stored[0].timestamp).toBe('2026-12-08T14:30:00.123Z');
+  });
+
+  it('opens CW practice and stops its audio when changing workspace', async () => {
+    const audio = mockAudioContext();
+    const AudioConstructor = vi.fn(function () { return audio.context; });
+    vi.stubGlobal('AudioContext', AudioConstructor);
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'CW practice' }));
+    expect(screen.getByRole('heading', { name: 'CW practice' })).toBeInTheDocument();
+    expect(screen.getByLabelText('CW text')).toHaveValue('CQ CQ');
+    expect(AudioConstructor).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Play CW' }));
+    expect(await screen.findByText('Playing locally')).toBeInTheDocument();
+    fireEvent.click(document.querySelector('button[data-view="statistics"]')!);
+    expect(audio.context.close).toHaveBeenCalled();
+    expect(screen.queryByLabelText('CW text')).not.toBeInTheDocument();
   });
 
   it('requires confirmation before deleting a contact', () => {

@@ -7,6 +7,7 @@ import InterchangeWorkbench from './components/InterchangeWorkbench';
 import { loadMigratedQsos, putQsos } from './data/qsoStore';
 import ContactsMap from './components/ContactsMap';
 import StatsPanel from './components/StatsPanel';
+import CwWorkbench from './components/CwWorkbench';
 import WorkspaceNavigation, { type WorkspaceView } from './components/WorkspaceNavigation';
 import { summarizeQsos } from './domain/stats';
 import { findDuplicateContact, validateQsoInput, type QsoFieldErrors } from './domain/qsoValidation';
@@ -304,6 +305,8 @@ export default function App() {
             <StatsPanel stats={analysis} onInspectGrid={(grid) => { setQuery(grid); setActiveView('logbook'); }} onStartLogging={() => setActiveView('logbook')} />
           ) : activeView === 'interchange' ? (
             <InterchangeWorkbench contacts={contacts} onImport={importContacts} onBackupRestore={restoreBackup} />
+          ) : activeView === 'cw' ? (
+            <CwWorkbench />
           ) : (
             <section className="map-page" aria-labelledby="map-title">
               <div className="page-heading"><div><p className="eyebrow">GEOGRAPHY / MAIDENHEAD</p><h1 id="map-title">Your signal.<br /><em>Across the grid.</em></h1></div></div>
