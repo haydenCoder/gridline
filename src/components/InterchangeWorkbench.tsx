@@ -29,6 +29,7 @@ export default function InterchangeWorkbench({
   const [fileLoading, setFileLoading] = useState(false);
   const fileLoadVersion = useRef(0);
   const pendingRead = useRef<{ abort: () => void } | null>(null);
+  const fileInput = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => () => {
     fileLoadVersion.current += 1;
@@ -41,6 +42,7 @@ export default function InterchangeWorkbench({
     fileLoadVersion.current += 1;
     setFileLoading(false);
     setTab(next);
+    setFileName('');
     setPreview(null);
     setMessage('');
     setError('');
@@ -49,7 +51,6 @@ export default function InterchangeWorkbench({
   async function selectFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
-    event.currentTarget.value = '';
     const version = ++fileLoadVersion.current;
     pendingRead.current?.abort();
     setSource('');
@@ -83,6 +84,19 @@ export default function InterchangeWorkbench({
     setError('');
   }
 
+  function clearPayload() {
+    fileLoadVersion.current += 1;
+    pendingRead.current?.abort();
+    pendingRead.current = null;
+    setSource('');
+    setFileName('');
+    setPreview(null);
+    setMessage('');
+    setError('');
+    setFileLoading(false);
+    if (fileInput.current) fileInput.current.value = '';
+  }
+
   function previewImport() {
     try {
       const parsed = parseAdif(source);
@@ -108,6 +122,7 @@ export default function InterchangeWorkbench({
     onImport(preview.newRecords);
     setPreview(null);
     setSource('');
+    fileInput.current && (fileInput.current.value = '');
     setFileName('');
     setMessage(`Imported ${count} ${count === 1 ? 'contact' : 'contacts'} into your logbook.`);
   }
@@ -145,7 +160,7 @@ export default function InterchangeWorkbench({
             <div className="panel-heading"><div><p className="eyebrow">IMPORT DRY RUN</p><h2>Inspect before you commit</h2></div><span className="live-label"><i />LOCAL ONLY</span></div>
             <div className="workbench-body">
               <p className="workbench-intro">Choose a local ADIF file or paste an ADI payload. Gridline skips exact duplicates and preserves unfamiliar declared fields. Nothing enters your logbook until you preview and import it.</p>
-              <div className="file-read-control"><label>ADIF file<input aria-label="ADIF file input" type="file" accept=".adi,.adif" onChange={selectFile} /></label><p role="status">{fileLoading ? 'Reading local file…' : fileName ? <><strong>{fileName}</strong> loaded locally. Preview before importing.</> : 'Up to 2 MiB. Read in your browser, not uploaded to a server.'}</p></div>
+              <div className="file-read-control"><label>ADIF file<input aria-label="ADIF file input" type="file" accept=".adi,.adif" ref={fileInput} onChange={selectFile} /></label><button type="button" className="secondary-button file-clear-button" disabled={!source && !fileName && !fileLoading && !error} onClick={clearPayload}>Clear payload</button><p role="status">{fileLoading ? 'Reading local file…' : fileName ? <><strong>{fileName}</strong> staged locally. Preview before importing.</> : 'Up to 2 MiB. Read in your browser, not uploaded to a server.'}</p></div>
               <label>
                 ADIF import input
                 <textarea aria-label="ADIF import input" className="adif-editor" spellCheck={false} placeholder="Paste ADIF records here, including <EOR> after each QSO…" value={source} onChange={editSource} />

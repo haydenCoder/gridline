@@ -46,6 +46,20 @@ describe('Local ADIF file selection', () => {
     expect(screen.getByLabelText('ADIF import input')).toHaveValue('');
   });
 
+  it('clears an unsubmitted file payload without changing the contact log', async () => {
+    const onImport = vi.fn();
+    render(<InterchangeWorkbench contacts={[]} onImport={onImport} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Import ADIF' }));
+    fireEvent.change(screen.getByLabelText('ADIF file input'), { target: { files: [new File([serializeAdif([contact])], 'portable.ADIF')] } });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Preview import' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Preview import' }));
+    expect(screen.getByText('1 new contact')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear payload' }));
+    expect(screen.getByLabelText('ADIF import input')).toHaveValue('');
+    expect(screen.queryByText('1 new contact')).not.toBeInTheDocument();
+    expect(onImport).not.toHaveBeenCalled();
+  });
+
   it('reads a real file into preview without importing it until explicitly requested', async () => {
     const onImport = vi.fn();
     const payload = serializeAdif([contact]);
@@ -57,6 +71,7 @@ describe('Local ADIF file selection', () => {
     await waitFor(() => expect(screen.getByLabelText('ADIF import input')).toHaveValue(payload));
     expect(screen.getByText('portable.ADIF')).toBeInTheDocument();
     expect(onImport).not.toHaveBeenCalled();
+    expect(screen.getByLabelText<HTMLInputElement>('ADIF file input').files?.[0]?.name).toBe('portable.ADIF');
     fireEvent.click(screen.getByRole('button', { name: 'Preview import' }));
     expect(screen.getByText('1 new contact')).toBeInTheDocument();
     expect(onImport).not.toHaveBeenCalled();

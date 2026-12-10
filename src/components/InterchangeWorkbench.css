@@ -14,6 +14,8 @@
 .adif-editor { width: 100%; min-height: 430px; padding: 16px; resize: vertical; border: 1px solid #33483d; border-radius: 8px; background: #0b1612; color: #c9dcbf; font: 11px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .file-read-control { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 18px; padding: 14px; border: 1px dashed #435f45; border-radius: 8px; background: #111e17; }
 .file-read-control label { min-width: min(280px, 100%); color: var(--muted); font-size: 10px; }
+.file-clear-button { flex-shrink: 0; margin-bottom: 5px; }
+.file-clear-button:disabled { opacity: .4; cursor: not-allowed; }
 .file-read-control > p { margin: 0 0 8px; max-width: 320px; color: #a9b7a3; font-size: 11px; line-height: 1.7; }
 .file-read-control strong { color: var(--accent); }
 .file-read-control input { padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 10px; }
