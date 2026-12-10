@@ -49,6 +49,7 @@ export default function InterchangeWorkbench({
   async function selectFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
+    event.currentTarget.value = '';
     const version = ++fileLoadVersion.current;
     pendingRead.current?.abort();
     setSource('');
@@ -107,6 +108,7 @@ export default function InterchangeWorkbench({
     onImport(preview.newRecords);
     setPreview(null);
     setSource('');
+    setFileName('');
     setMessage(`Imported ${count} ${count === 1 ? 'contact' : 'contacts'} into your logbook.`);
   }
 
