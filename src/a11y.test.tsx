@@ -19,7 +19,7 @@ describe('Automated semantic and ARIA accessibility', () => {
     }))).toEqual([]);
   });
 
-  it('checks the statistics, export, map, CW and editing views too', async () => {
+  it('checks the statistics, interchange, map and CW views', async () => {
     render(<App />);
     const violations = [];
     for (const view of ['statistics', 'interchange', 'map', 'cw']) {

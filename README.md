@@ -1,15 +1,17 @@
 # Gridline
 
-Gridline is a local-first amateur-radio logbook built with React, TypeScript, and IndexedDB.
+Gridline is a local-first amateur-radio logbook and offline CW-practice tool built with React, TypeScript, and IndexedDB.
 
 The goal is a fast, reliable station workspace for logging contacts, inspecting Maidenhead-grid activity, and exchanging standards-compliant ADIF and Cabrillo files. Data stays in the browser; no account is required.
 
 ## Current vertical slice
 
 - Working Q/callsign focus, Ctrl/Command+Enter submit, Escape duplicate/edit cancellation, and visible keyboard hints
-- Automated axe semantic/ARIA checks over the logbook, statistics, interchange, and grid-map views. The jsdom scan excludes painted color-contrast checks; this is not a full WCAG audit
+- Automated axe semantic/ARIA checks over the logbook, statistics, interchange, grid-map and CW-practice views. The jsdom scan excludes painted color-contrast checks; this is not a full WCAG audit
 - Field-level callsign/grid/timestamp/frequency errors and explicit confirmation for possible duplicate QSOs. Callsign checking is a basic offline format check, not a registry lookup
 - Keyboard-accessible QSO entry with callsign, frequency, UTC timestamp, mode, signal reports, and optional Maidenhead grid
+- Offline CW/Morse text-to-tone practice with PARIS timing, a visible pattern preview, and joined `<AR>`, `<AS>`, `<BT>`, `<KA>`, `<KN>` and `<SK>` prosigns
+- Explicit browser-audio play/restart/stop at 5–50 WPM and 300–1,200 Hz pitch, progress, cancellation on text edits or navigation, and no autoplay
 - Local contact table, live UTC clock, summary counters, editable/deletable records, and reload persistence in `localStorage` mirrored to IndexedDB with duplicate-safe migration
 - Band/mode statistics, unique station totals, four-character worked-grid aggregation, and one-click inspection of matching contacts
 - Native `.adi` / `.adif` selection (up to 2 MiB), local UTF-8 reading, and clear extension/size/read errors without uploading the selected file
@@ -23,6 +25,8 @@ The UI includes a live ADIF import/export workbench and an offline SVG contacts 
 The **Backup / Restore** tab saves contact records, not station or application preferences. Its versioned JSON format is Gridline-specific, not a replacement for ADIF/Cabrillo interchange. Restore skips existing IDs and matching QSOs rather than overwriting the current log; duplicate records within a backup are also skipped. Files are read locally at up to 2 MiB, with every record validated before preview.
 
 Cabrillo support is an intentionally bounded **generic RST + grid / checklog** profile. It neither calculates claimed scores nor invents contest-specific exchanges. Configurable home-grid routes and the production service worker work without network access after first load.
+
+CW practice accepts bounded plain ASCII text and standard supported prosigns. Reported duration includes the closing seven-unit word pause. Its locally generated sine-wave audio is for speaker output, not captured radio audio or a transmission, and uses no microphone or rig control. Invalid text and unavailable browser audio are reported rather than represented as successful playback. Practice text is not saved.
 
 ![Gridline's first tested QSO entry](docs/images/001-first-logger.png)
 
