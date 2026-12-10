@@ -30,7 +30,7 @@ Cabrillo support is an intentionally bounded **generic RST + grid / checklog** p
 
 CW practice accepts bounded plain ASCII text and standard supported prosigns. Reported duration includes the closing seven-unit word pause. Its locally generated sine-wave audio is for speaker output, not captured radio audio or a transmission, and uses no microphone or rig control. Invalid text and unavailable browser audio are reported rather than represented as successful playback. Practice text is not saved.
 
-![Gridline's first tested QSO entry](docs/images/001-first-logger.png)
+![Gridline logbook with native UTC editing and a demo contact](docs/images/016-logbook-polish.png)
 
 ## Further development
 
