@@ -1,10 +1,17 @@
 {
   "name": "Gridline — Amateur Radio Logbook",
   "short_name": "Gridline",
-  "description": "A local-first amateur-radio QSO logbook and interchange workbench.",
+  "description": "A local amateur-radio QSO logbook with grid maps, file interchange, safe backup and CW practice.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0d1513",
-  "theme_color": "#111b1a",
-  "icons": [{"src": "./gridline-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+  "background_color": "#f3f0e9",
+  "theme_color": "#193c31",
+  "icons": [
+    {
+      "src": "./gridline-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
