@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import type { QsoInput, QsoRecord } from '../domain/qso';
 import { parseAdif, serializeAdif } from '../domain/adif';
 import { qsoIdentity } from '../domain/qsoValidation';
+import { readAdifTextFile } from '../data/fileReader';
 import './InterchangeWorkbench.css';
 import CabrilloExporter from './CabrilloExporter';
 
@@ -23,11 +25,58 @@ export default function InterchangeWorkbench({
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [fileName, setFileName] = useState('');
+  const [fileLoading, setFileLoading] = useState(false);
+  const fileLoadVersion = useRef(0);
+  const pendingRead = useRef<{ abort: () => void } | null>(null);
+
+  useEffect(() => () => {
+    fileLoadVersion.current += 1;
+    pendingRead.current?.abort();
+  }, []);
   const output = serializeAdif(contacts);
   const existing = useMemo(() => new Set(contacts.map(qsoIdentity)), [contacts]);
 
   function changeTab(next: 'export' | 'import' | 'cabrillo') {
+    fileLoadVersion.current += 1;
+    setFileLoading(false);
     setTab(next);
+    setPreview(null);
+    setMessage('');
+    setError('');
+  }
+
+  async function selectFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const version = ++fileLoadVersion.current;
+    pendingRead.current?.abort();
+    setSource('');
+    setPreview(null);
+    setMessage('');
+    setError('');
+    setFileName('');
+    setFileLoading(true);
+    try {
+      const pending = readAdifTextFile(file);
+      pendingRead.current = pending;
+      const text = await pending.promise;
+      if (version !== fileLoadVersion.current) return;
+      setSource(text);
+      setFileName(file.name);
+    } catch (reason) {
+      if (version !== fileLoadVersion.current) return;
+      setError(reason instanceof Error ? reason.message : 'Could not read this ADIF file.');
+    } finally {
+      if (version === fileLoadVersion.current) setFileLoading(false);
+    }
+  }
+
+  function editSource(event: ChangeEvent<HTMLTextAreaElement>) {
+    fileLoadVersion.current += 1;
+    setFileLoading(false);
+    setFileName('');
+    setSource(event.target.value);
     setPreview(null);
     setMessage('');
     setError('');
@@ -93,13 +142,17 @@ export default function InterchangeWorkbench({
           <>
             <div className="panel-heading"><div><p className="eyebrow">IMPORT DRY RUN</p><h2>Inspect before you commit</h2></div><span className="live-label"><i />LOCAL ONLY</span></div>
             <div className="workbench-body">
-              <p className="workbench-intro">Paste an ADI file below. Gridline parses every record, skips exact duplicates, and preserves unfamiliar declared fields. Nothing enters your logbook on preview.</p>
-              <label>ADIF import input<textarea aria-label="ADIF import input" className="adif-editor" spellCheck={false} placeholder="Paste ADIF records here, including <EOR> after each QSO…" value={source} onChange={(event) => { setSource(event.target.value); setPreview(null); setMessage(''); }} /></label>
+              <p className="workbench-intro">Choose a local ADIF file or paste an ADI payload. Gridline skips exact duplicates and preserves unfamiliar declared fields. Nothing enters your logbook until you preview and import it.</p>
+              <div className="file-read-control"><label>ADIF file<input aria-label="ADIF file input" type="file" accept=".adi,.adif" onChange={selectFile} /></label><p role="status">{fileLoading ? 'Reading local file…' : fileName ? <><strong>{fileName}</strong> loaded locally. Preview before importing.</> : 'Up to 2 MiB. Read in your browser, not uploaded to a server.'}</p></div>
+              <label>
+                ADIF import input
+                <textarea aria-label="ADIF import input" className="adif-editor" spellCheck={false} placeholder="Paste ADIF records here, including <EOR> after each QSO…" value={source} onChange={editSource} />
+              </label>
               {error && <p className="error-message" role="alert">{error}</p>}
               {preview && <div className="import-summary" role="status"><strong>{`${preview.newRecords.length} ${preview.newRecords.length === 1 ? 'new contact' : 'new contacts'}`}</strong><span>{`${preview.total} parsed · ${preview.duplicates} ${preview.duplicates === 1 ? 'duplicate' : 'duplicates'} skipped`}</span></div>}
               {message && <p className="success-message" role="status">{message}</p>}
               <div className="workbench-actions">
-                <button type="button" className="secondary-button" onClick={previewImport}>Preview import</button>
+                <button type="button" className="secondary-button" onClick={previewImport} disabled={fileLoading}>Preview import</button>
                 <button type="button" className="primary-button" disabled={!preview || preview.newRecords.length === 0} onClick={importRecords}>{preview ? `Import ${preview.newRecords.length} ${preview.newRecords.length === 1 ? 'contact' : 'contacts'}` : 'Import contacts'}</button>
               </div>
             </div>
