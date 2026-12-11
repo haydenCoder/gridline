@@ -35,6 +35,18 @@ describe('Gridline backup document', () => {
     expect(() => parseBackupDocument(value)).toThrow(message);
   });
 
+  it('rejects an impossible calendar date without shifting the contact into March', () => {
+    const malformed = { ...createBackupDocument([older], '2026-12-10T11:00:00.000Z'), qsos: [{ ...older, timestamp: '2026-02-30T10:30:45.789Z' }] };
+    expect(() => parseBackupDocument(JSON.stringify(malformed))).toThrow(/UTC timestamp|date/i);
+  });
+
+  it('accepts a real leap day without altering the preserved UTC milliseconds', () => {
+    const leapDay = { ...older, timestamp: '2024-02-29T23:59:58.789Z' };
+    const document = createBackupDocument([leapDay], '2024-03-01T00:00:00.000Z');
+    const restored = parseBackupDocument(JSON.stringify(document));
+    expect(restored.qsos[0].timestamp).toBe(leapDay.timestamp);
+  });
+
   it('merges only unseen records and does not overwrite existing IDs or matching QSOs', () => {
     const current = { ...older, id: 'existing-id', callsign: 'K1ABC' };
     const other = { ...older, id: 'other-station-id', callsign: 'K2RESTORED' };

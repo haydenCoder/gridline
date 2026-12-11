@@ -400,6 +400,44 @@ describe("Gridline logbook", () => {
     expect(stored[0].timestamp).toBe("2026-12-08T14:30:00.123Z");
   });
 
+  it("rejects an impossible backup date through the file UI without replacing the saved contact", async () => {
+    const json = JSON.stringify({
+      kind: "gridline-backup",
+      version: 1,
+      exportedAt: "2026-12-10T12:00:00.000Z",
+      qsos: [{
+        id: "restore-without-date-rollover",
+        callsign: "K2RESTORE",
+        timestamp: "2026-02-30T14:30:00.123Z",
+        frequencyMHz: 14.074,
+        mode: "FT8",
+        grid: "IO83",
+        rstSent: "-05",
+        rstReceived: "-10",
+      }],
+    });
+    render(<App />);
+    fireEvent.change(screen.getByLabelText(/callsign/i), { target: { value: "K1KEEP" } });
+    fireEvent.click(screen.getByRole("button", { name: /log contact/i }));
+    const original = JSON.parse(localStorage.getItem("gridline.qsos.v1") ?? "[]")[0];
+
+    fireEvent.click(screen.getByRole("button", { name: /import \/ export/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Backup / Restore" }));
+    fireEvent.change(screen.getByLabelText("Backup file input"), {
+      target: { files: [new File([json], "impossible-date.json")] },
+    });
+
+    expect(await screen.findByText("impossible-date.json")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Preview restore" }));
+    expect(await screen.findByText(/needs an ISO UTC timestamp/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Restore [1-9]\d* contact/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /logbook/i }));
+    expect(screen.getByRole("row", { name: /K1KEEP/i })).toBeInTheDocument();
+    const stored = JSON.parse(localStorage.getItem("gridline.qsos.v1") ?? "[]");
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toEqual(original);
+  });
+
   it("opens CW practice and stops its audio when changing workspace", async () => {
     const audio = mockAudioContext();
     const AudioConstructor = vi.fn(function () {

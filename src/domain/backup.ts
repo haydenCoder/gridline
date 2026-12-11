@@ -10,9 +10,9 @@ export interface GridlineBackupDocument {
 }
 
 function isUtcTimestamp(value: unknown): value is string {
-  return typeof value === 'string'
-    && /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]{1,3})?)?Z$/i.test(value)
-    && !Number.isNaN(Date.parse(value));
+  if (typeof value !== 'string' || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]{1,3})?)?Z$/i.test(value)) return false;
+  const date = new Date(value);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value.slice(0, 10);
 }
 
 function readRecord(value: unknown, index: number): QsoRecord {
