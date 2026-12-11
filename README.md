@@ -26,7 +26,14 @@ The UI includes a live ADIF import/export workbench and an offline SVG contacts 
 
 The **Backup / Restore** tab saves contact records, not station or application preferences. Its versioned JSON format is Gridline-specific, not a replacement for ADIF/Cabrillo interchange. Restore skips existing IDs and matching QSOs rather than overwriting the current log; duplicate records within a backup are also skipped. Files are read locally at up to 2 MiB, with every record validated before preview. Invalid calendar dates are rejected rather than silently shifted to another day; valid leap-day values and UTC milliseconds survive restoration.
 
-Cabrillo support is an intentionally bounded **generic RST + grid / checklog** profile. It neither calculates claimed scores nor invents contest-specific exchanges. Configurable home-grid routes use grid-square centres rather than exact addresses. The production service worker installs the generated JavaScript and CSS into Cache Storage on first load, so ordinary offline reloads do not depend on a previously warmed HTTP cache.
+Cabrillo support is an intentionally bounded **generic RST + grid / checklog** profile. It neither calculates claimed scores nor invents contest-specific exchanges. Configurable home-grid routes use grid-square centres rather than exact addresses. The production service worker installs all generated JavaScript and CSS into Cache Storage on first load; the offline fallback does not depend on a previously warmed HTTP cache. Only successful root/index HTML navigations can replace that application shell, so visiting the project SVG cannot turn it into an SVG document.
+
+## Current verification
+
+- 119 automated tests, including a worker regression that fails on the unpatched SVG-to-shell behavior.
+- Strict TypeScript checking and a production build.
+- Real Chromium installation of the generated shell, an actual SVG navigation, HTTP-cache clearing, network-offline reload, and a complete `Logbook` view with the generated JavaScript loaded.
+
 
 CW practice accepts bounded plain ASCII text and standard supported prosigns. Reported duration includes the closing seven-unit word pause. Its locally generated sine-wave audio is for speaker output, not captured radio audio or a transmission, and uses no microphone or rig control. Invalid text and unavailable browser audio are reported rather than represented as successful playback. Practice text is not saved.
 

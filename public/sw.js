@@ -1,5 +1,6 @@
 // Install the complete runnable shell, including generated JavaScript and CSS.
-const CACHE_NAME = "gridline-shell-v6";
+const CACHE_NAME = "gridline-shell-v7";
+const applicationScope = new URL(self.registration.scope).pathname;
 const STATIC_FILES = ["./manifest.webmanifest", "./gridline-icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -7,8 +8,11 @@ self.addEventListener("install", (event) => {
     (async () => {
       const cache = await caches.open(CACHE_NAME);
       const response = await fetch("./index.html", { cache: "reload" });
-      if (!response.ok)
-        throw new Error(`Gridline shell fetch failed: ${response.status}`);
+      if (
+        !response.ok ||
+        !response.headers.get("content-type")?.includes("text/html")
+      )
+        throw new Error(`Gridline shell download is not a valid HTML document (HTTP ${response.status}).`);
       const html = await response.clone().text();
       const assets = [
         ...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css)(?:[?#][^"]*)?)"/g),
@@ -53,11 +57,32 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put("./", copy));
+          const target = new URL(request.url);
+          const applicationEntrypoint =
+            target.pathname === applicationScope ||
+            target.pathname === `${applicationScope}index.html`;
+          const isHtml = response.headers
+            .get("content-type")
+            ?.toLowerCase()
+            .includes("text/html");
+          if (response.ok && applicationEntrypoint && isHtml) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./", copy));
+          }
           return response;
         })
-        .catch(() => caches.match("./")),
+        .catch(() =>
+          caches
+            .match("./")
+            .then(
+              (cached) =>
+                cached ||
+                new Response("Reconnect once to prepare Gridline for offline use.", {
+                  status: 503,
+                  headers: { "Content-Type": "text/plain;charset=utf-8" },
+                }),
+            ),
+        ),
     );
     return;
   }
