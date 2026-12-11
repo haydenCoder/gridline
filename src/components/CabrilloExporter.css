@@ -58,3 +58,94 @@
     flex-wrap: wrap;
   }
 }
+
+.cabrillo-file-import {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border, #ccd3c3);
+}
+.cabrillo-file-import h3 { color: var(--text); }
+.cabrillo-file-import .file-input-label,
+.cabrillo-import-source {
+  display: block;
+  color: var(--text);
+  font: 600 12px var(--sans);
+}
+.cabrillo-file-import .file-input-label input {
+  display: block;
+  max-width: 100%;
+  margin: 10px 0 18px;
+  color: var(--muted);
+  font: 12px var(--sans);
+}
+.cabrillo-file-import .adif-editor {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-height: 130px;
+  margin-top: 8px;
+}
+.cabrillo-file-import button { min-height: 44px; }
+.cabrillo-file-import .workbench-actions .primary-button:disabled {
+  opacity: 1;
+  border: 1px solid var(--border, #9bab8f);
+  background: var(--accent-soft, #e4eadc);
+  color: var(--text);
+  cursor: not-allowed;
+}
+.cabrillo-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+.cabrillo-mode button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border, #aab89a);
+  border-radius: 5px;
+  background: var(--surface, #fffefa);
+  color: var(--text);
+  font: 600 13px var(--sans);
+}
+.cabrillo-mode button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fffdf8;
+}
+.cabrillo-file-import .cabrillo-import-notes li,
+.cabrillo-file-import .file-name,
+.cabrillo-file-import .field-help {
+  color: var(--text);
+  font: 13px/1.6 var(--sans);
+  overflow-wrap: anywhere;
+}
+.cabrillo-file-import .cabrillo-import-source .adif-editor {
+  font: 13px/1.6 var(--mono);
+  white-space: pre;
+  overflow-x: auto;
+}
+.cabrillo-file-import .file-input-label input {
+  color: var(--text);
+  font: 13px var(--sans);
+}
+
+.station-chip {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  flex-shrink: 0;
+}
+.station-chip span,
+.station-chip strong,
+.station-chip small {
+  display: block;
+  margin: 0;
+  line-height: 1.35;
+}
+.station-chip strong {
+  color: var(--text);
+  font-size: 15px;
+}
+.station-chip small { font-size: 11px; }

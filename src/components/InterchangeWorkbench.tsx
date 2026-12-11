@@ -217,7 +217,7 @@ export default function InterchangeWorkbench({
           Cabrillo
         </button>
       </div>
-      {tab === "cabrillo" && <CabrilloExporter contacts={contacts} />}
+      {tab === "cabrillo" && <CabrilloExporter contacts={contacts} onImport={onImport} />}
       {tab === "backup" && (
         <BackupWorkbench contacts={contacts} onRestore={onBackupRestore} />
       )}
